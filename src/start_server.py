@@ -10,6 +10,9 @@ import random
 import time
 import secrets
 import threading
+import smtplib
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 from socketserver import ThreadingMixIn
 from threading import Lock
@@ -318,6 +321,14 @@ ADMIN_HEALTH_CACHE = {
 CPU_SAMPLE_LOCK = Lock()
 CPU_SAMPLE_PREV = None
 
+# #35: Movie Channel Optimization - Caching
+MOVIES_CACHE_LOCK = Lock()
+MOVIES_CACHE = {
+    "timestamp": 0,
+    "data": [],
+}
+MOVIES_CACHE_TTL_SECONDS = 300  # 5 minute cache
+
 
 def load_cookie_count():
     global COOKIE_COUNT
@@ -588,6 +599,28 @@ def get_snake_leaderboard(limit=5):
             except (TypeError, ValueError):
                 wins = 0
             entries.append({"username": username, "highscore": highscore, "wins": wins})
+
+    entries.sort(key=lambda item: (-item["highscore"], item["username"].lower()))
+    return entries[:max(1, int(limit or 5))]
+
+
+def get_2048_leaderboard(limit=5):
+    entries = []
+    with AUTH_LOCK:
+        users = AUTH_DB.get("users", {})
+        for info in users.values():
+            if not isinstance(info, dict):
+                continue
+            username = str(info.get("username") or "").strip()
+            if not username:
+                continue
+            try:
+                highscore = max(0, int(info.get("2048_highscore", 0) or 0))
+            except (TypeError, ValueError):
+                highscore = 0
+            if highscore <= 0:
+                continue
+            entries.append({"username": username, "highscore": highscore})
 
     entries.sort(key=lambda item: (-item["highscore"], item["username"].lower()))
     return entries[:max(1, int(limit or 5))]
@@ -905,6 +938,99 @@ def auth_is_user_admin(user_info):
     if not isinstance(user_info, dict):
         return False
     return bool(user_info.get("is_admin") or user_info.get("isAdmin"))
+
+
+# #6: SMTP Email integration for patch notes
+def load_smtp_config():
+    """Load SMTP configuration from config.json"""
+    smtp_config = {
+        "enabled": False,
+        "smtp_server": "localhost",
+        "smtp_port": 587,
+        "use_tls": True,
+        "sender_email": "",
+        "sender_password": "",
+        "from_name": "MaxiStreams",
+    }
+    try:
+        with open(CONFIG_PATH, "r", encoding="utf-8") as f:
+            config = json.load(f)
+        if isinstance(config.get("smtp"), dict):
+            smtp = config["smtp"]
+            smtp_config["enabled"] = bool(smtp.get("enabled", False))
+            smtp_config["smtp_server"] = str(smtp.get("smtp_server", "localhost"))
+            smtp_config["smtp_port"] = int(smtp.get("smtp_port", 587))
+            smtp_config["use_tls"] = bool(smtp.get("use_tls", True))
+            smtp_config["sender_email"] = str(smtp.get("sender_email", ""))
+            smtp_config["sender_password"] = str(smtp.get("sender_password", ""))
+            smtp_config["from_name"] = str(smtp.get("from_name", "MaxiStreams"))
+    except Exception:
+        pass
+    return smtp_config
+
+
+def send_patch_notes_email(recipients, patch_title, patch_content):
+    """Send patch notes email to subscribers via SMTP"""
+    smtp_config = load_smtp_config()
+    
+    if not smtp_config["enabled"] or not smtp_config["sender_email"]:
+        print(f"⚠️ SMTP not configured properly")
+        return False
+    
+    if not recipients:
+        return True
+    
+    try:
+        subject = f"[MaxiStreams] New Patch Notes: {patch_title}"
+        
+        # HTML body
+        html_body = f"""
+        <html>
+            <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
+                <div style="max-width: 600px; margin: 0 auto;">
+                    <h2 style="color: #0066cc;">MaxiStreams Patch Notes</h2>
+                    <h3>{patch_title}</h3>
+                    <div style="background: #f5f5f5; padding: 15px; border-radius: 5px;">
+                        {patch_content}
+                    </div>
+                    <hr style="border: none; border-top: 1px solid #ddd; margin: 20px 0;">
+                    <p style="font-size: 12px; color: #666;">
+                        You're receiving this because you're subscribed to patch notes.
+                    </p>
+                </div>
+            </body>
+        </html>
+        """
+        
+        # Connect to SMTP server
+        server = smtplib.SMTP(smtp_config["smtp_server"], smtp_config["smtp_port"], timeout=10)
+        
+        if smtp_config["use_tls"]:
+            server.starttls()
+        
+        if smtp_config["sender_password"]:
+            server.login(smtp_config["sender_email"], smtp_config["sender_password"])
+        
+        # Send to each recipient
+        for recipient in recipients:
+            try:
+                msg = MIMEMultipart("alternative")
+                msg["Subject"] = subject
+                msg["From"] = f"{smtp_config['from_name']} <{smtp_config['sender_email']}>"
+                msg["To"] = recipient
+                
+                msg.attach(MIMEText(html_body, "html"))
+                server.send_message(msg)
+                print(f"✓ Sent patch notes email to {recipient}")
+            except Exception as e:
+                print(f"⚠️ Failed to send email to {recipient}: {e}")
+        
+        server.quit()
+        return True
+        
+    except Exception as e:
+        print(f"⚠️ SMTP error sending patch notes: {e}")
+        return False
 
 
 def require_admin_by_token(token):
@@ -2092,9 +2218,110 @@ class Handler(SimpleHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(json.dumps({"users": rows}).encode())
             return
+        
+        # #41: Media Statistics API endpoint
+        if parsed.path == "/api/media/stats":
+            stats = {
+                "total_media_count": 0,
+                "total_size_bytes": 0,
+                "average_file_size_bytes": 0,
+                "media_by_type": {"movies": 0, "tv_shows": 0, "music_videos": 0, "other": 0},
+                "genres": {},
+                "total_channels": 0,
+                "language_info": {},
+                "bitrate_samples": [],
+            }
+            
+            try:
+                media_count = 0
+                total_size = 0
+                extensions_found = {}
+                type_counts = {"movies": 0, "tv_shows": 0, "music_videos": 0, "other": 0}
+                
+                for media_root in MEDIA_ROOTS:
+                    if not os.path.isdir(media_root):
+                        continue
+                    
+                    # Categorize by folder names (top-level categories)
+                    for folder_name in os.listdir(media_root):
+                        folder_path = os.path.join(media_root, folder_name)
+                        if not os.path.isdir(folder_path):
+                            continue
+                        
+                        # Count genres
+                        if folder_name.lower().startswith("movies"):
+                            genre = folder_name if folder_name != "Movies" else "all"
+                            stats["genres"][genre] = stats["genres"].get(genre, 0) + 1
+                        
+                        # Walk through all files
+                        for root, dirs, files in os.walk(folder_path):
+                            for file in files:
+                                file_path = os.path.join(root, file)
+                                ext = os.path.splitext(file)[1].lower()
+                                
+                                if ext in [".mp4", ".mkv", ".mov", ".avi"]:
+                                    media_count += 1
+                                    extensions_found[ext] = extensions_found.get(ext, 0) + 1
+                                    
+                                    try:
+                                        file_size = os.path.getsize(file_path)
+                                        total_size += file_size
+                                    except OSError:
+                                        pass
+                                    
+                                    # Categorize media
+                                    if "movie" in folder_name.lower():
+                                        type_counts["movies"] += 1
+                                    elif "music" in folder_name.lower():
+                                        type_counts["music_videos"] += 1
+                                    elif folder_name.lower() not in ["on_demand", "output"]:
+                                        type_counts["tv_shows"] += 1
+                                    else:
+                                        type_counts["other"] += 1
+                
+                stats["total_media_count"] = media_count
+                stats["total_size_bytes"] = total_size
+                stats["average_file_size_bytes"] = int(total_size / max(1, media_count)) if media_count > 0 else 0
+                stats["media_by_type"] = type_counts
+                stats["media_formats"] = extensions_found
+                
+                # Count channels from channels.json
+                try:
+                    channels_path = os.path.join(BASE_DIR, "channels.json")
+                    if os.path.isfile(channels_path):
+                        with open(channels_path, "r", encoding="utf-8") as f:
+                            channels = json.load(f)
+                        stats["total_channels"] = len(channels) if isinstance(channels, list) else 0
+                except Exception:
+                    stats["total_channels"] = 0
+                
+            except Exception as e:
+                print(f"⚠️ Error calculating media stats: {e}")
+            
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Cache-Control", "max-age=300")
+            self.end_headers()
+            self.wfile.write(json.dumps(stats).encode())
+            return
+        
         if parsed.path == "/api/movies_flat":
+            # #35: Check cache first
+            now = int(time.time())
+            with MOVIES_CACHE_LOCK:
+                if (now - MOVIES_CACHE["timestamp"]) < MOVIES_CACHE_TTL_SECONDS and MOVIES_CACHE["data"]:
+                    cached_movies = MOVIES_CACHE["data"]
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Cache-Control", "max-age=60")
+                    self.end_headers()
+                    self.wfile.write(json.dumps(cached_movies).encode())
+                    return
+            
+            # Build movie list (no n+1 queries - all data fetched in linear passes)
             movies = []
             seen_paths = set()
+            
             for media_root in MEDIA_ROOTS:
                 if not os.path.isdir(media_root):
                     continue
@@ -2102,6 +2329,7 @@ class Handler(SimpleHTTPRequestHandler):
                     folder_names = sorted(os.listdir(media_root), key=natural_sort_key)
                 except Exception:
                     continue
+                
                 for folder_name in folder_names:
                     lname = folder_name.lower()
                     if lname not in MOVIE_GENRE_FOLDERS:
@@ -2110,10 +2338,12 @@ class Handler(SimpleHTTPRequestHandler):
                     genre_folder = os.path.join(media_root, folder_name)
                     if not os.path.isdir(genre_folder):
                         continue
+                    
                     try:
                         movie_names = sorted(os.listdir(genre_folder), key=natural_sort_key)
                     except Exception:
                         continue
+                    
                     for movie_name in movie_names:
                         if movie_name.startswith("."):
                             continue
@@ -2121,12 +2351,12 @@ class Handler(SimpleHTTPRequestHandler):
                         if movie_path in seen_paths:
                             continue
                         seen_paths.add(movie_path)
+                        
                         item_type = "folder" if os.path.isdir(movie_path) else "file"
                         if item_type == "file" and not movie_name.lower().endswith(".mp4"):
                             continue
-                        # Flatten single-file movie subfolders: if the folder contains
-                        # exactly one .mp4, expose it as a file entry so clicking plays
-                        # the movie directly instead of opening an empty-looking subfolder.
+                        
+                        # Flatten single-file movie subfolders
                         if item_type == "folder":
                             try:
                                 inner = [f for f in os.listdir(movie_path)
@@ -2135,7 +2365,6 @@ class Handler(SimpleHTTPRequestHandler):
                                 inner = []
                             if len(inner) == 1:
                                 single_file = os.path.join(movie_path, inner[0])
-                                # Reformat "YYYY - Title" → "Title (YYYY)" for display
                                 _fy = re.match(r'^(\d{4})\s*[-\u2013]?\s*(.+)$', movie_name)
                                 if _fy:
                                     display_name = f"{_fy.group(2).strip()} ({_fy.group(1)})"
@@ -2162,9 +2391,17 @@ class Handler(SimpleHTTPRequestHandler):
                             "genre_key": genre_key,
                             "genre_folder": folder_name,
                         })
+            
             movies.sort(key=lambda x: natural_sort_key(x["name"]))
+            
+            # #35: Update cache
+            with MOVIES_CACHE_LOCK:
+                MOVIES_CACHE["timestamp"] = int(time.time())
+                MOVIES_CACHE["data"] = movies
+            
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
+            self.send_header("Cache-Control", "max-age=60")
             self.end_headers()
             self.wfile.write(json.dumps(movies).encode())
             return
@@ -2425,6 +2662,26 @@ class Handler(SimpleHTTPRequestHandler):
                 "authenticated": bool(user_key),
             }).encode())
             return
+        if parsed.path == "/api/2048":
+            qs = parse_qs(parsed.query)
+            token = str(qs.get("token", [""])[0]).strip()
+            user_key, user_info = auth_get_user_by_token(token)
+            user_highscore = 0
+            if user_key and isinstance(user_info, dict):
+                try:
+                    user_highscore = max(0, int(user_info.get("2048_highscore", 0) or 0))
+                except (TypeError, ValueError):
+                    user_highscore = 0
+            leaderboard = get_2048_leaderboard(5)
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({
+                "leaderboard": leaderboard,
+                "your_highscore": user_highscore,
+                "authenticated": bool(user_key),
+            }).encode())
+            return
         if parsed.path == "/api/chat":
             qs = parse_qs(parsed.query)
             channel = str(qs.get("channel", [""])[0]).strip()
@@ -2457,6 +2714,33 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_header("Content-Type", "application/json")
             self.end_headers()
             self.wfile.write(json.dumps({"messages": messages}).encode())
+            return
+        
+        # #25: Chat Notifications API endpoint for fullscreen support
+        if parsed.path == "/api/chat/notifications":
+            qs = parse_qs(parsed.query)
+            token = str(qs.get("token", [""])[0]).strip()
+            user_key, user_info = auth_get_user_by_token(token)
+            
+            if not user_key:
+                self.send_response(401)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"error": "Not authenticated"}).encode())
+                return
+            
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({
+                "notification_support": True,
+                "features": {
+                    "fullscreen_notifications": True,
+                    "notification_api": True,
+                    "service_worker": True,
+                },
+                "message": "Browser Notification API is supported. Use Notification.requestPermission() to enable notifications in fullscreen mode."
+            }).encode())
             return
 
         if parsed.path == "/api/presence":
@@ -2939,6 +3223,44 @@ class Handler(SimpleHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(json.dumps({"ok": True, "your_highscore": new_highscore, "your_wins": new_wins}).encode())
             return
+        
+        if self.path.startswith("/api/2048/score"):
+            parsed_2048 = urlparse(self.path)
+            qs_2048 = parse_qs(parsed_2048.query)
+            token = str(qs_2048.get("token", [""])[0]).strip()
+            user_key, _ = auth_get_user_by_token(token)
+            if not user_key:
+                self.send_response(401)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"error": "Login required to save 2048 score"}).encode())
+                return
+            try:
+                score = max(0, int(qs_2048.get("score", ["0"])[0]))
+            except (TypeError, ValueError):
+                score = 0
+            new_highscore = 0
+            with AUTH_LOCK:
+                users = AUTH_DB.get("users", {})
+                current = users.get(user_key)
+                if not isinstance(current, dict):
+                    self.send_response(401)
+                    self.send_header("Content-Type", "application/json")
+                    self.end_headers()
+                    self.wfile.write(json.dumps({"error": "Not authenticated"}).encode())
+                    return
+                updated = dict(current)
+                old_highscore = max(0, int(updated.get("2048_highscore", 0) or 0))
+                if score > old_highscore:
+                    updated["2048_highscore"] = score
+                new_highscore = max(old_highscore, score)
+                users[user_key] = updated
+            save_auth_db()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({"ok": True, "your_highscore": new_highscore}).encode())
+            return
 
         length = int(self.headers.get("Content-Length", 0))
         try:
@@ -3012,6 +3334,10 @@ class Handler(SimpleHTTPRequestHandler):
                 self.wfile.write(json.dumps({"error": "Username exists but password is incorrect"}).encode())
                 return
             token = auth_create_session(user_key)
+            
+            # #26: Include theme preference in login response
+            theme_pref = user_info.get("theme_pref", {}) if isinstance(user_info.get("theme_pref"), dict) else {}
+            
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
@@ -3019,6 +3345,8 @@ class Handler(SimpleHTTPRequestHandler):
                 "ok": True,
                 "token": token,
                 "username": user_info.get("username", username),
+                "theme": theme_pref.get("name", ""),
+                "theme_vars": theme_pref.get("vars", {}),
             }).encode())
             return
 
@@ -3734,6 +4062,133 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_header("Content-Type", "application/json")
             self.end_headers()
             self.wfile.write(json.dumps({"ok": True, "suggestions": snapshot}).encode())
+            return
+        
+        # #6: Patch Notes Publishing with Email
+        if self.path == "/api/patch_notes/publish":
+            token = str(body.get("token") or "").strip()
+            _, admin_info = require_admin_by_token(token)
+            if not admin_info:
+                self.send_response(403)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"error": "Admin only"}).encode())
+                return
+            
+            version = str(body.get("version") or "").strip()
+            title = str(body.get("title") or "").strip()
+            content = str(body.get("content") or "").strip()
+            changes = body.get("changes", [])
+            
+            if not version or not title or not content:
+                self.send_response(400)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"error": "version, title, and content required"}).encode())
+                return
+            
+            # Load current patch notes config
+            patch_notes_config_path = os.path.join(SCRIPT_DIR, "configurations", "patch-notes-config.json")
+            try:
+                with open(patch_notes_config_path, "r", encoding="utf-8") as f:
+                    patch_data = json.load(f)
+            except (OSError, json.JSONDecodeError):
+                patch_data = {"patch_notes": [], "subscribers": [], "settings": {"enabled": True}}
+            
+            # Add new patch note
+            new_patch = {
+                "version": version,
+                "date": time.strftime("%Y-%m-%d"),
+                "title": title,
+                "content": content,
+                "changes": changes if isinstance(changes, list) else [],
+            }
+            
+            if not isinstance(patch_data.get("patch_notes"), list):
+                patch_data["patch_notes"] = []
+            
+            patch_data["patch_notes"].insert(0, new_patch)
+            
+            # Save updated config
+            try:
+                os.makedirs(os.path.dirname(patch_notes_config_path), exist_ok=True)
+                with open(patch_notes_config_path, "w", encoding="utf-8") as f:
+                    json.dump(patch_data, f, ensure_ascii=False, indent=2)
+            except OSError as e:
+                print(f"⚠️ Failed to save patch notes: {e}")
+                self.send_response(500)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"error": "Failed to save patch notes"}).encode())
+                return
+            
+            # Send email to subscribers
+            subscribers = patch_data.get("subscribers", [])
+            email_sent = False
+            if subscribers and len(subscribers) > 0:
+                html_content = f"<h3>{title}</h3><p>{content}</p>"
+                email_sent = send_patch_notes_email(subscribers, title, html_content)
+            
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({
+                "ok": True,
+                "patch": new_patch,
+                "email_sent": email_sent,
+                "subscribers_count": len(subscribers),
+            }).encode())
+            return
+        
+        if self.path == "/api/patch_notes/subscribe":
+            token = str(body.get("token") or "").strip()
+            email = str(body.get("email") or "").strip()
+            user_key, user_info = auth_get_user_by_token(token)
+            
+            if not user_key:
+                self.send_response(401)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"error": "Login required"}).encode())
+                return
+            
+            if not email or "@" not in email:
+                self.send_response(400)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"error": "Valid email required"}).encode())
+                return
+            
+            patch_notes_config_path = os.path.join(SCRIPT_DIR, "configurations", "patch-notes-config.json")
+            try:
+                with open(patch_notes_config_path, "r", encoding="utf-8") as f:
+                    patch_data = json.load(f)
+            except (OSError, json.JSONDecodeError):
+                patch_data = {"patch_notes": [], "subscribers": [], "settings": {"enabled": True}}
+            
+            subscribers = patch_data.get("subscribers", [])
+            if not isinstance(subscribers, list):
+                subscribers = []
+            
+            is_subscribed = email in subscribers
+            if not is_subscribed:
+                subscribers.append(email)
+                patch_data["subscribers"] = subscribers
+                try:
+                    os.makedirs(os.path.dirname(patch_notes_config_path), exist_ok=True)
+                    with open(patch_notes_config_path, "w", encoding="utf-8") as f:
+                        json.dump(patch_data, f, ensure_ascii=False, indent=2)
+                except OSError:
+                    pass
+            
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({
+                "ok": True,
+                "subscribed": True,
+                "email": email,
+            }).encode())
             return
 
         if self.path == "/api/favorites/toggle":

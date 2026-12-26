@@ -88,7 +88,49 @@
   {
     "name": "Music Videos",
     "id": "music-videos",
-    "folders": ["Music-Videos"]
+    "folders": ["Music-Videos"],
+    "subChannels": [
+      {
+        "name": "By Artist",
+        "id": "music-videos-artist-ch",
+        "folders": ["Music-Videos"]
+      },
+      {
+        "name": "Pop",
+        "id": "music-videos-pop-ch",
+        "folders": ["Music-Videos"]
+      },
+      {
+        "name": "Rock",
+        "id": "music-videos-rock-ch",
+        "folders": ["Music-Videos"]
+      },
+      {
+        "name": "Hip Hop",
+        "id": "music-videos-hiphop-ch",
+        "folders": ["Music-Videos"]
+      },
+      {
+        "name": "Electronic",
+        "id": "music-videos-electronic-ch",
+        "folders": ["Music-Videos"]
+      },
+      {
+        "name": "Indie",
+        "id": "music-videos-indie-ch",
+        "folders": ["Music-Videos"]
+      },
+      {
+        "name": "Metal",
+        "id": "music-videos-metal-ch",
+        "folders": ["Music-Videos"]
+      },
+      {
+        "name": "Alternative",
+        "id": "music-videos-alt-ch",
+        "folders": ["Music-Videos"]
+      }
+    ]
   },
   {
     "name": "Trippy",

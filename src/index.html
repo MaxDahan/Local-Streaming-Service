@@ -1143,6 +1143,170 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
   color:var(--accent-text);
   font-weight:700;
 }
+/* ── Picture in Picture Button ─────────────────────────── */
+#playerPipBtn {
+  font-size:16px;
+  transition:opacity 0.2s;
+}
+#playerPipBtn:hover {
+  opacity:1 !important;
+}
+/* ── Series/Movie Info Panel ───────────────────────────── */
+.series-info-panel {
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  width:min(92%, 1400px);
+  background:color-mix(in srgb, var(--bg-card) 88%, #000 12%);
+  border:1px solid var(--border-card);
+  border-radius:12px;
+  padding:12px 14px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.22);
+  z-index:2;
+  margin-top:8px;
+}
+.content.playback-mode .series-info-panel {
+  top:var(--series-info-top, 0px);
+}
+.series-info-content {
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.series-info-title {
+  font-size:14px;
+  font-weight:600;
+  color:var(--text-main);
+  line-height:1.4;
+}
+.series-info-details {
+  font-size:12px;
+  color:var(--text-muted);
+  line-height:1.5;
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+}
+/* ── Watch Time Leaderboard ────────────────────────────── */
+.watch-time-leaderboard {
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  min-width:220px;
+  max-width:280px;
+  background:color-mix(in srgb, var(--bg-card) 92%, #000 8%);
+  border:1px solid var(--border-input);
+  border-radius:12px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.3);
+  z-index:45;
+  animation:slideInRight 0.3s ease;
+}
+@keyframes slideInRight {
+  from { transform:translateX(320px); opacity:0; }
+  to { transform:translateX(0); opacity:1; }
+}
+.watch-time-leaderboard-content {
+  display:flex;
+  flex-direction:column;
+}
+.watch-time-leaderboard-title {
+  padding:10px 12px 8px;
+  font-size:12px;
+  font-weight:700;
+  color:var(--text-main);
+  border-bottom:1px solid var(--border-card);
+  letter-spacing:0.03em;
+}
+.watch-time-leaderboard-list {
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  max-height:280px;
+  overflow-y:auto;
+  padding:4px 0;
+}
+.watch-time-leaderboard-list::-webkit-scrollbar {
+  width:6px;
+}
+.watch-time-leaderboard-list::-webkit-scrollbar-thumb {
+  background:color-mix(in srgb, var(--border-input) 70%, transparent 30%);
+  border-radius:3px;
+}
+.watch-time-entry {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:6px 12px;
+  font-size:11px;
+  color:var(--text-muted);
+  border-bottom:1px solid color-mix(in srgb, var(--border-card) 50%, transparent 50%);
+  transition:background 0.15s;
+}
+.watch-time-entry:last-child {
+  border-bottom:none;
+}
+.watch-time-entry:hover {
+  background:color-mix(in srgb, var(--bg-button) 60%, transparent 40%);
+}
+.watch-time-entry-rank {
+  min-width:20px;
+  font-weight:600;
+  color:var(--accent-strong);
+}
+.watch-time-entry-name {
+  flex:1;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:var(--text-main);
+}
+.watch-time-entry-hours {
+  font-weight:600;
+  color:var(--accent-strong);
+  flex-shrink:0;
+  white-space:nowrap;
+}
+.watch-time-loading {
+  padding:12px;
+  text-align:center;
+  font-size:11px;
+  color:var(--text-muted);
+}
+.watch-time-empty {
+  padding:12px;
+  text-align:center;
+  font-size:11px;
+  color:var(--text-muted);
+}
+#watchTimeToggleBtn {
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  width:48px;
+  height:48px;
+  border-radius:999px;
+  border:1px solid var(--border-input);
+  cursor:pointer;
+  background:linear-gradient(145deg, color-mix(in srgb, var(--bg-card) 78%, #fff 22%), var(--bg-button));
+  font-size:22px;
+  line-height:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 8px 20px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.12);
+  transition:transform 100ms ease, box-shadow 100ms ease;
+  user-select:none;
+  z-index:45;
+}
+#watchTimeToggleBtn:hover {
+  transform:translateY(-1px) scale(1.05);
+  box-shadow:0 10px 24px rgba(0,0,0,0.32);
+}
+#watchTimeToggleBtn:active {
+  transform:scale(0.88);
+  box-shadow:0 4px 10px rgba(0,0,0,0.28);
+}
 /* Blaze filter layer — receives the CSS filter so body never gets one
    (applying filter to body breaks position:fixed containment) */
 #blazeFilterLayer {
@@ -1887,6 +2051,334 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
   white-space:nowrap;
   pointer-events:none;
 }
+/* ── Acid Tab Clicker ────────────────────────────────── */
+.acid-dock {
+  position:fixed;
+  right:398px;
+  bottom:18px;
+  z-index:50;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+}
+.acid-btn {
+  width:52px;
+  height:52px;
+  border-radius:999px;
+  border:1px solid var(--border-input);
+  cursor:pointer;
+  background:linear-gradient(145deg, color-mix(in srgb, var(--bg-card) 78%, #fff 22%), var(--bg-button));
+  font-size:26px;
+  line-height:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 8px 20px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.12);
+  transition:transform 100ms ease, box-shadow 100ms ease;
+  user-select:none;
+}
+.acid-btn.is-locked {
+  filter:grayscale(1);
+  opacity:0.55;
+  cursor:not-allowed;
+}
+.acid-btn:hover {
+  transform:translateY(-1px) scale(1.05);
+  box-shadow:0 10px 24px rgba(0,0,0,0.32);
+}
+.acid-btn.is-locked:hover {
+  transform:none;
+  box-shadow:0 8px 20px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.12);
+}
+.acid-btn:active {
+  transform:scale(0.88);
+  box-shadow:0 4px 10px rgba(0,0,0,0.28);
+}
+#acidOverlay {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:9990;
+  pointer-events:none;
+}
+#acidOverlay.active {
+  display:block;
+}
+@keyframes acidEffectCycle {
+  0% { filter:hue-rotate(0deg) blur(0px) brightness(1); }
+  33% { filter:hue-rotate(120deg) blur(2px) brightness(1.1); }
+  66% { filter:hue-rotate(240deg) blur(1px) brightness(0.9); }
+  100% { filter:hue-rotate(360deg) blur(0px) brightness(1); }
+}
+#acidOverlay.active {
+  animation:acidEffectCycle 1.5s infinite linear;
+}
+.acid-timer {
+  font-size:11px;
+  font-weight:800;
+  color:var(--text-main);
+  letter-spacing:0.03em;
+  text-align:center;
+  min-width:52px;
+  pointer-events:auto;
+  background:color-mix(in srgb, var(--bg-card) 90%, #000 10%);
+  border:1px solid var(--border-input);
+  border-radius:8px;
+  padding:2px 6px;
+  box-shadow:0 2px 6px rgba(0,0,0,0.18);
+  cursor:default;
+}
+/* ── 2048 Minigame ───────────────────────────────────── */
+.game2048-dock {
+  position:fixed;
+  right:206px;
+  bottom:18px;
+  z-index:50;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+}
+.game2048-btn {
+  width:52px;
+  height:52px;
+  border-radius:999px;
+  border:1px solid var(--border-input);
+  cursor:pointer;
+  background:linear-gradient(145deg, color-mix(in srgb, var(--bg-card) 78%, #fff 22%), var(--bg-button));
+  font-size:26px;
+  line-height:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 8px 20px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.12);
+  transition:transform 100ms ease, box-shadow 100ms ease;
+  user-select:none;
+}
+.game2048-btn.is-locked {
+  filter:grayscale(1);
+  opacity:0.55;
+  cursor:not-allowed;
+}
+.game2048-btn:hover {
+  transform:translateY(-1px) scale(1.05);
+  box-shadow:0 10px 24px rgba(0,0,0,0.32);
+}
+.game2048-btn.is-locked:hover {
+  transform:none;
+  box-shadow:0 8px 20px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.12);
+}
+.game2048-btn:active {
+  transform:scale(0.88);
+  box-shadow:0 4px 10px rgba(0,0,0,0.28);
+}
+.game2048-score {
+  font-size:11px;
+  font-weight:800;
+  color:var(--text-main);
+  letter-spacing:0.03em;
+  text-align:center;
+  min-width:52px;
+  pointer-events:auto;
+  background:color-mix(in srgb, var(--bg-card) 90%, #000 10%);
+  border:1px solid var(--border-input);
+  border-radius:8px;
+  padding:2px 6px;
+  box-shadow:0 2px 6px rgba(0,0,0,0.18);
+  cursor:default;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  max-width:76px;
+}
+.game2048-leaderboard {
+  display:none;
+  position:absolute;
+  right:-6px;
+  bottom:calc(100% + 2px);
+  min-width:200px;
+  background:color-mix(in srgb, var(--bg-card) 92%, #000 8%);
+  border:1px solid var(--border-input);
+  border-radius:10px;
+  padding:7px 8px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.2);
+  z-index:2;
+}
+.game2048-leaderboard::before {
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:-10px;
+  height:10px;
+}
+.game2048-leaderboard h5 {
+  margin:0 0 4px;
+  font-size:11px;
+  letter-spacing:0.03em;
+  color:var(--text-main);
+}
+.game2048-leaderboard ol {
+  margin:0;
+  padding-left:18px;
+}
+.game2048-btn:hover ~ .game2048-leaderboard,
+.game2048-leaderboard:hover {
+  display:block;
+}
+.game2048-leaderboard li {
+  font-size:11px;
+  color:var(--text-muted);
+  line-height:1.35;
+}
+.game2048-leaderboard .empty {
+  font-size:11px;
+  color:var(--text-muted);
+}
+.game2048-auth-hint {
+  margin:6px 0 0;
+  padding-top:6px;
+  border-top:1px solid var(--border-input);
+  font-size:11px;
+  color:var(--text-muted);
+}
+#game2048Overlay {
+  position:fixed;
+  inset:0;
+  z-index:9992;
+  background:rgba(0,0,0,0.75);
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:20px;
+  padding:20px;
+  user-select:none;
+}
+#game2048Overlay.active {
+  display:flex;
+}
+.game2048-container {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:12px;
+  background:var(--bg-card);
+  border:1px solid var(--border-input);
+  border-radius:16px;
+  padding:20px;
+  box-shadow:0 8px 32px rgba(0,0,0,0.3);
+  max-height:90vh;
+  overflow-y:auto;
+}
+.game2048-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  width:100%;
+  max-width:400px;
+  gap:12px;
+}
+.game2048-title {
+  font-size:20px;
+  font-weight:700;
+  color:var(--text-main);
+  margin:0;
+}
+.game2048-stats {
+  display:flex;
+  gap:8px;
+  font-size:12px;
+  color:var(--text-muted);
+}
+.game2048-stats div {
+  background:var(--bg-input);
+  border:1px solid var(--border-input);
+  border-radius:6px;
+  padding:4px 8px;
+}
+.game2048-board {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+  background:var(--bg-input);
+  border-radius:10px;
+  padding:8px;
+  width:min(360px, 90vw);
+  aspect-ratio:1;
+}
+.game2048-tile {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:8px;
+  font-weight:700;
+  font-size:clamp(16px,5vw,32px);
+  transition:background 150ms, color 150ms, transform 100ms;
+  min-height:60px;
+  background:#cdc1b4;
+  color:#776e65;
+}
+.game2048-tile.empty { background:#bbada0; color:transparent; }
+.game2048-tile[data-value="2"] { background:#eee4da; color:#776e65; }
+.game2048-tile[data-value="4"] { background:#ede0c8; color:#776e65; }
+.game2048-tile[data-value="8"] { background:#f2b179; color:#f9f6f2; }
+.game2048-tile[data-value="16"] { background:#f59563; color:#f9f6f2; }
+.game2048-tile[data-value="32"] { background:#f67c5f; color:#f9f6f2; }
+.game2048-tile[data-value="64"] { background:#f65e3b; color:#f9f6f2; }
+.game2048-tile[data-value="128"] { background:#edcf72; color:#095f6b; font-size:clamp(14px,4vw,24px); }
+.game2048-tile[data-value="256"] { background:#edcc61; color:#095f6b; font-size:clamp(14px,4vw,24px); }
+.game2048-tile[data-value="512"] { background:#edc850; color:#095f6b; font-size:clamp(14px,4vw,24px); }
+.game2048-tile[data-value="1024"] { background:#edc53f; color:#095f6b; font-size:clamp(12px,3vw,20px); }
+.game2048-tile[data-value="2048"] { background:#edc22e; color:#095f6b; font-size:clamp(12px,3vw,20px); }
+.game2048-tile[data-value] { background:#3c3c2f; color:#eee4da; }
+.game2048-controls {
+  display:flex;
+  gap:12px;
+  width:100%;
+  max-width:360px;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+.game2048-btn-action {
+  padding:8px 16px;
+  border:1px solid var(--border-input);
+  border-radius:8px;
+  background:var(--bg-button);
+  color:var(--text-main);
+  font-weight:600;
+  cursor:pointer;
+  font-size:12px;
+  transition:background 150ms;
+}
+.game2048-btn-action:hover {
+  background:var(--bg-button-hover);
+}
+.game2048-message {
+  display:none;
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,0.8);
+  color:#fff;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  gap:12px;
+  border-radius:10px;
+  font-size:18px;
+  font-weight:700;
+  z-index:3;
+}
+.game2048-hint {
+  position:absolute;
+  bottom:16px;
+  left:50%;
+  transform:translateX(-50%);
+  color:rgba(255,255,255,0.4);
+  font-size:11px;
+  pointer-events:none;
+}
 .user-dock {
   position:fixed;
   right:82px;
@@ -2609,6 +3101,40 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
   margin:0;
 }
 
+/* Breadcrumb navigation */
+.breadcrumb-nav {
+  display:flex;
+  align-items:center;
+  gap:4px;
+  margin-bottom:14px;
+  padding:0 0 8px;
+  border-bottom:1px solid rgba(255,255,255,0.08);
+  font-size:12px;
+  flex-wrap:wrap;
+}
+.breadcrumb-item {
+  color:var(--link);
+  text-decoration:none;
+  cursor:pointer;
+  transition:color 0.15s;
+  padding:2px 6px;
+  border-radius:4px;
+  display:inline-block;
+}
+.breadcrumb-item:hover {
+  color:var(--link-hover);
+  background:rgba(255,255,255,0.08);
+}
+.breadcrumb-item.breadcrumb-current {
+  color:var(--text-muted);
+  cursor:default;
+  pointer-events:none;
+}
+.breadcrumb-sep {
+  color:var(--text-muted);
+  opacity:0.5;
+}
+
 .theme-dock {
   display:block;
   position:fixed;
@@ -2723,8 +3249,10 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
   .theme-dock { right:12px; bottom:12px; }
   .user-dock { right:76px; bottom:12px; }
   .cookie-dock { right:140px; bottom:12px; }
-  .blunt-dock { right:204px; bottom:12px; }
-  .snake-dock { right:268px; bottom:12px; }
+  .acid-dock { right:204px; bottom:12px; }
+  .game2048-dock { right:268px; bottom:12px; }
+  .blunt-dock { right:332px; bottom:12px; }
+  .snake-dock { right:396px; bottom:12px; }
 }
 
 /* ── Theme-aware scrollbars ── */
@@ -2754,6 +3282,89 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
   background: color-mix(in srgb, var(--accent-strong) 60%, var(--item-hover-border) 40%);
 }
 </style>
+<script>
+/* Viewport-based Lazy Loading Manager for Cover Images */
+(function() {
+  const lazyImageManager = {
+    observer: null,
+    queue: [],
+    loading: new Set(),
+    maxConcurrentLoads: 4,
+    
+    init() {
+      const options = {
+        root: null,
+        rootMargin: '100px',
+        threshold: 0.01
+      };
+      
+      this.observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            this.loadImage(entry.target);
+          }
+        });
+      }, options);
+    },
+    
+    observe(img) {
+      if (!this.observer) this.init();
+      if (img.dataset.lazyLoaded === 'true') return;
+      img.dataset.lazyLoaded = 'queued';
+      this.queue.push(img);
+      this.observer.observe(img);
+      this.processQueue();
+    },
+    
+    loadImage(img) {
+      if (img.dataset.lazyLoaded === 'true' || this.loading.has(img)) return;
+      if (this.loading.size >= this.maxConcurrentLoads) {
+        if (!this.queue.includes(img)) this.queue.unshift(img);
+        return;
+      }
+      
+      this.loading.add(img);
+      const path = img.dataset.path;
+      if (!path) {
+        this.loading.delete(img);
+        img.dataset.lazyLoaded = 'true';
+        return;
+      }
+      
+      const tempImg = new Image();
+      tempImg.onload = () => {
+        img.src = `/api/folder_cover?path=${encodeURIComponent(path)}`;
+        img.dataset.lazyLoaded = 'true';
+        this.loading.delete(img);
+        this.processQueue();
+      };
+      tempImg.onerror = () => {
+        img.dataset.lazyLoaded = 'true';
+        this.loading.delete(img);
+        this.processQueue();
+      };
+      
+      tempImg.src = `/api/folder_cover?path=${encodeURIComponent(path)}`;
+    },
+    
+    processQueue() {
+      while (this.queue.length > 0 && this.loading.size < this.maxConcurrentLoads) {
+        const img = this.queue.shift();
+        if (img.dataset.lazyLoaded !== 'true') {
+          this.loadImage(img);
+        }
+      }
+    },
+    
+    disconnect() {
+      if (this.observer) this.observer.disconnect();
+    }
+  };
+  
+  window.lazyImageManager = lazyImageManager;
+  lazyImageManager.init();
+})();
+</script>
 </head>
 
 <body>
@@ -2837,6 +3448,8 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
       <p>Browse shows and movies from your media library.</p>
       <button class="browse-random-btn" id="browseRandomBtn" type="button">🎲 Random Show</button>
     </div>
+    <!-- Breadcrumb navigation (hidden at root level) -->
+    <div id="browseBreadcrumb"></div>
     <!-- Top-level section selector: All / Shows / Movies -->
     <div class="browse-section-tabs" id="browseSectionTabs">
       <button class="browse-section-tab active" data-section="all">All Media</button>
@@ -2938,6 +3551,7 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
             </div>
             <button id="playerMuteBtn" class="player-btn" type="button" aria-label="Mute">&#128266;</button>
             <input id="playerVolumeSlider" type="range" min="0" max="1" step="0.05" value="1" class="player-volume-slider" aria-label="Volume" />
+            <button id="playerPipBtn" class="player-btn" type="button" aria-label="Picture in Picture" title="Picture in Picture">⤡</button>
             <button id="playerFullscreenBtn" class="player-btn" type="button" aria-label="Fullscreen">&#x26F6;</button>
           </div>
         </div>
@@ -2972,10 +3586,25 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
       <div class="chat-empty">No messages yet.</div>
     </div>
     <div class="chat-input-wrap">
-      <input id="chatInput" type="text" maxlength="500" placeholder="Type a message..." />
+      <input id="chatInput" type="text" maxlength="500" placeholder="Type a message..." autocomplete="off" />
       <button id="chatSendBtn" type="button">Send</button>
     </div>
   </div>
+  <div id="seriesInfoPanel" class="series-info-panel" style="display:none;">
+    <div class="series-info-content">
+      <div class="series-info-title" id="seriesInfoTitle"></div>
+      <div class="series-info-details" id="seriesInfoDetails"></div>
+    </div>
+  </div>
+  <div id="watchTimeLeaderboard" class="watch-time-leaderboard" style="display:none;">
+    <div class="watch-time-leaderboard-content">
+      <div class="watch-time-leaderboard-title">📊 Watch Time Leaders</div>
+      <div class="watch-time-leaderboard-list" id="watchTimeLeaderboardList">
+        <div class="watch-time-loading">Loading...</div>
+      </div>
+    </div>
+  </div>
+  <button id="watchTimeToggleBtn" title="Toggle watch time leaderboard" aria-label="Toggle watch time leaderboard" style="display:none;">📊</button>
 </div>
 
 <svg id="blazeSvgDefs" width="0" height="0" style="position:absolute;top:-9999px;left:-9999px;overflow:hidden;" aria-hidden="true">
@@ -3019,6 +3648,25 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
   </div>
 </div>
 
+<div class="acid-dock" id="acidDock">
+  <button class="acid-btn is-locked" id="acidBtn" title="Please login for trippy effects" aria-label="Acid tab clicker">💊</button>
+  <span class="acid-timer" id="acidTimer" style="display:none;">20:00</span>
+  <button class="dock-hide-btn" id="acidHideBtn" title="Hide/show">&#x2212;</button>
+</div>
+
+<div class="game2048-dock" id="game2048Dock">
+  <button class="game2048-btn is-locked" id="game2048Btn" title="Please login to play 2048" aria-label="2048 game">🎮</button>
+  <span class="game2048-score" id="game2048Score">—</span>
+  <button class="dock-hide-btn" id="game2048HideBtn" title="Hide/show">&#x2212;</button>
+  <div class="game2048-leaderboard" id="game2048Leaderboard">
+    <h5>🏆 Top 5 2048 Players</h5>
+    <ol id="game2048LeaderboardList">
+      <li class="empty">No scores yet.</li>
+    </ol>
+    <p id="game2048AuthHint" class="game2048-auth-hint">Please login to play 2048.</p>
+  </div>
+</div>
+
 <div class="snake-dock" id="snakeDock">
   <button class="snake-btn is-locked" id="snakeBtn" title="Please login to play Snake" aria-label="Snake game">🐍</button>
   <span class="snake-score" id="snakeScore">—</span>
@@ -3032,6 +3680,30 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
   </div>
 </div>
 
+<!-- Acid tab effect overlay -->
+<div id="acidOverlay"></div>
+
+<!-- 2048 game overlay -->
+<div id="game2048Overlay">
+  <div class="game2048-container" style="position:relative;">
+    <div class="game2048-header">
+      <h3 class="game2048-title">2048</h3>
+      <div class="game2048-stats">
+        <div>Score: <span id="game2048ScoreDisplay">0</span></div>
+        <div>Best: <span id="game2048BestDisplay">0</span></div>
+      </div>
+      <button id="game2048CloseBtn" style="position:absolute;right:0;top:0;background:none;border:none;color:var(--text-main);font-size:20px;cursor:pointer;padding:8px;">✕</button>
+    </div>
+    <div class="game2048-board" id="game2048Board"></div>
+    <div class="game2048-controls">
+      <button class="game2048-btn-action" id="game2048NewBtn">New Game</button>
+      <button class="game2048-btn-action" id="game2048UndoBtn">Undo</button>
+    </div>
+    <div class="game2048-message" id="game2048Message"></div>
+    <div class="game2048-hint">↑ ↓ ← → · Esc to close</div>
+  </div>
+</div>
+
 <!-- Snake game overlay -->
 <div id="snakeOverlay" style="display:none;">
   <canvas id="snakeCanvas"></canvas>
@@ -3041,7 +3713,7 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
     <button id="snakeCloseBtn" type="button" title="Close game (Esc)">✕ Close</button>
   </div>
   <div id="snakeMessage"></div>
-  <div id="snakeHint">↑ ↓ ← → · W A S D · Esc to close</div>
+  <div id="snakeHint">↑ ↓ ← → · W A S D · Spacebar to play again · Esc to close</div>
 </div>
 
 <div class="theme-dock" id="themeDock">
@@ -3362,6 +4034,14 @@ function initCookieClicker(){
     if(cookiePollTimer) clearInterval(cookiePollTimer);
     cookiePollTimer = setInterval(fetchCookieCount, 4000);
   } catch (_) {}
+}
+
+function initWatchTimeLeaderboard(){
+  const watchTimeToggleBtn = document.getElementById("watchTimeToggleBtn");
+  if(watchTimeToggleBtn && authToken){
+    watchTimeToggleBtn.style.display = "block";
+    watchTimeToggleBtn.addEventListener("click", toggleWatchTimeLeaderboard);
+  }
 }
 
 function renderBluntLeaderboard(entries){
@@ -3857,21 +4537,398 @@ function closeSnakeGame(){
 
 function snakeHandleKey(e){
   if(!snakeOverlay || snakeOverlay.style.display === "none") return;
+  
+  if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); closeSnakeGame(); return; }
+  if(e.key === " "){
+    e.preventDefault();
+    e.stopPropagation();
+    if(!snakeGameActive && snakeGameOver){
+      snakeMessageEl.style.display = "none";
+      snakeInitGame();
+      snakeStartLoop();
+    }
+    return;
+  }
+  
   const dirMap = {
     "ArrowUp":{x:0,y:-1}, "ArrowDown":{x:0,y:1}, "ArrowLeft":{x:-1,y:0}, "ArrowRight":{x:1,y:0},
     "w":{x:0,y:-1}, "s":{x:0,y:1}, "a":{x:-1,y:0}, "d":{x:1,y:0},
     "W":{x:0,y:-1}, "S":{x:0,y:1}, "A":{x:-1,y:0}, "D":{x:1,y:0},
   };
-  if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); closeSnakeGame(); return; }
   const newDir = dirMap[e.key];
   if(!newDir) return;
-  // Consume the event entirely — prevent seek/scroll/other handlers
   e.preventDefault();
   e.stopPropagation();
-  // Prevent 180-degree reversal
   if(newDir.x !== 0 && newDir.x === -snakeDir.x) return;
   if(newDir.y !== 0 && newDir.y === -snakeDir.y) return;
   snakeNextDir = newDir;
+}
+
+
+/* ── Acid Tab Clicker (#14) ──────────────────────────── */
+const acidBtn = document.getElementById("acidBtn");
+const acidTimer = document.getElementById("acidTimer");
+const acidOverlay = document.getElementById("acidOverlay");
+const acidHideBtn = document.getElementById("acidHideBtn");
+let acidActive = false;
+let acidTimeLeft = 0;
+let acidTimerInterval = null;
+
+function syncAcidAuthState(){
+  if(!acidBtn) return;
+  const loggedIn = Boolean(authToken && authUsername);
+  acidBtn.classList.toggle("is-locked", !loggedIn);
+  acidBtn.title = loggedIn ? "Take the acid tab!" : "Please login for trippy effects";
+}
+
+function startAcidEffect(){
+  if(acidActive) return;
+  if(!authToken || !authUsername){
+    syncAcidAuthState();
+    requireLoginForFeature("acid tab clicker");
+    return;
+  }
+  acidActive = true;
+  acidTimeLeft = 20 * 60; // 20 minutes in seconds
+  acidOverlay.classList.add("active");
+  if(acidTimer) acidTimer.style.display = "block";
+  
+  acidTimerInterval = setInterval(() => {
+    acidTimeLeft--;
+    if(acidTimer){
+      const mins = Math.floor(acidTimeLeft / 60);
+      const secs = acidTimeLeft % 60;
+      acidTimer.textContent = `${mins}:${String(secs).padStart(2, "0")}`;
+    }
+    if(acidTimeLeft <= 0){
+      stopAcidEffect();
+    }
+  }, 1000);
+}
+
+function stopAcidEffect(){
+  acidActive = false;
+  acidOverlay.classList.remove("active");
+  if(acidTimer) acidTimer.style.display = "none";
+  if(acidTimerInterval){
+    clearInterval(acidTimerInterval);
+    acidTimerInterval = null;
+  }
+}
+
+function handleAcidKey(e){
+  if(!acidActive) return;
+  if(e.key === "Escape"){
+    e.preventDefault();
+    e.stopPropagation();
+    stopAcidEffect();
+  }
+}
+
+function initAcidTab(){
+  try {
+    if(acidBtn) acidBtn.addEventListener("click", startAcidEffect);
+    initDockHideBtn(acidBtn, acidHideBtn, "maxistreams.dock.acid.collapsed");
+    document.addEventListener("keydown", handleAcidKey);
+    syncAcidAuthState();
+  } catch(_){}
+}
+
+/* ── 2048 Minigame (#36) ─────────────────────────────── */
+const game2048Btn = document.getElementById("game2048Btn");
+const game2048Score = document.getElementById("game2048Score");
+const game2048ScoreDisplay = document.getElementById("game2048ScoreDisplay");
+const game2048BestDisplay = document.getElementById("game2048BestDisplay");
+const game2048Overlay = document.getElementById("game2048Overlay");
+const game2048Board = document.getElementById("game2048Board");
+const game2048Message = document.getElementById("game2048Message");
+const game2048CloseBtn = document.getElementById("game2048CloseBtn");
+const game2048NewBtn = document.getElementById("game2048NewBtn");
+const game2048UndoBtn = document.getElementById("game2048UndoBtn");
+const game2048LeaderboardList = document.getElementById("game2048LeaderboardList");
+const game2048AuthHint = document.getElementById("game2048AuthHint");
+const game2048HideBtn = document.getElementById("game2048HideBtn");
+
+let game2048Grid = [];
+let game2048Score2048 = 0;
+let game2048Best = 0;
+let game2048Active = false;
+let game2048History = [];
+let game2048PollTimer = null;
+let game2048UserBest = 0;
+let game2048TopUsername = "—";
+
+function sync2048AuthState(){
+  if(!game2048Btn) return;
+  const loggedIn = Boolean(authToken && authUsername);
+  game2048Btn.classList.toggle("is-locked", !loggedIn);
+  game2048Btn.title = loggedIn ? "Play 2048!" : "Please login to play 2048";
+  if(game2048AuthHint) game2048AuthHint.style.display = loggedIn ? "none" : "block";
+}
+
+function render2048Leaderboard(entries){
+  if(!game2048LeaderboardList) return;
+  game2048LeaderboardList.innerHTML = "";
+  if(!Array.isArray(entries) || !entries.length){
+    const li = document.createElement("li");
+    li.className = "empty";
+    li.textContent = "No scores yet.";
+    game2048LeaderboardList.appendChild(li);
+    game2048TopUsername = "—";
+    if(game2048Score) game2048Score.textContent = "—";
+    return;
+  }
+  game2048TopUsername = String(entries[0].username || "—").trim();
+  entries.slice(0, 5).forEach((entry) => {
+    const li = document.createElement("li");
+    const name = String(entry.username || "Unknown").trim() || "Unknown";
+    const best = Number(entry.highscore) || 0;
+    li.textContent = `${name}: ${best}`;
+    game2048LeaderboardList.appendChild(li);
+  });
+  if(game2048Score) game2048Score.textContent = game2048TopUsername;
+}
+
+function fetch2048Data(){
+  const query = authToken ? `?token=${encodeURIComponent(authToken)}` : "";
+  fetch(`/api/2048${query}`)
+    .then(r => r.ok ? r.json() : null)
+    .then(data => {
+      if(!data) return;
+      if(Array.isArray(data.leaderboard)) render2048Leaderboard(data.leaderboard);
+      if(typeof data.your_highscore === "number"){
+        game2048UserBest = data.your_highscore;
+        if(game2048BestDisplay) game2048BestDisplay.textContent = game2048UserBest;
+      }
+    })
+    .catch(() => {});
+}
+
+function init2048Grid(){
+  game2048Grid = Array(4).fill(null).map(() => Array(4).fill(0));
+  add2048Tile();
+  add2048Tile();
+  game2048Score2048 = 0;
+  game2048History = [];
+  game2048Active = true;
+  update2048Display();
+}
+
+function add2048Tile(){
+  const empty = [];
+  for(let i = 0; i < 4; i++){
+    for(let j = 0; j < 4; j++){
+      if(game2048Grid[i][j] === 0) empty.push([i, j]);
+    }
+  }
+  if(empty.length){
+    const [i, j] = empty[Math.floor(Math.random() * empty.length)];
+    game2048Grid[i][j] = Math.random() < 0.9 ? 2 : 4;
+  }
+}
+
+function update2048Display(){
+  if(!game2048Board) return;
+  game2048Board.innerHTML = "";
+  for(let i = 0; i < 4; i++){
+    for(let j = 0; j < 4; j++){
+      const val = game2048Grid[i][j];
+      const tile = document.createElement("div");
+      tile.className = val === 0 ? "game2048-tile empty" : "game2048-tile";
+      tile.setAttribute("data-value", val);
+      if(val > 0) tile.textContent = val;
+      game2048Board.appendChild(tile);
+    }
+  }
+  if(game2048ScoreDisplay) game2048ScoreDisplay.textContent = game2048Score2048;
+  if(game2048BestDisplay) game2048BestDisplay.textContent = Math.max(game2048Score2048, game2048UserBest);
+}
+
+function move2048(direction){
+  if(!game2048Active) return false;
+  game2048History.push(JSON.parse(JSON.stringify(game2048Grid)));
+  let moved = false;
+  let g = JSON.parse(JSON.stringify(game2048Grid));
+  
+  if(direction === "up" || direction === "ArrowUp"){
+    for(let j = 0; j < 4; j++){
+      let col = [g[0][j], g[1][j], g[2][j], g[3][j]].filter(v => v);
+      let merged = [];
+      for(let i = 0; i < col.length; i++){
+        if(i < col.length - 1 && col[i] === col[i + 1]){
+          merged.push(col[i] * 2);
+          game2048Score2048 += col[i] * 2;
+          i++;
+        } else {
+          merged.push(col[i]);
+        }
+      }
+      while(merged.length < 4) merged.push(0);
+      for(let i = 0; i < 4; i++) g[i][j] = merged[i];
+    }
+  } else if(direction === "down" || direction === "ArrowDown"){
+    for(let j = 0; j < 4; j++){
+      let col = [g[3][j], g[2][j], g[1][j], g[0][j]].filter(v => v);
+      let merged = [];
+      for(let i = 0; i < col.length; i++){
+        if(i < col.length - 1 && col[i] === col[i + 1]){
+          merged.push(col[i] * 2);
+          game2048Score2048 += col[i] * 2;
+          i++;
+        } else {
+          merged.push(col[i]);
+        }
+      }
+      while(merged.length < 4) merged.push(0);
+      for(let i = 0; i < 4; i++) g[3-i][j] = merged[i];
+    }
+  } else if(direction === "left" || direction === "ArrowLeft"){
+    for(let i = 0; i < 4; i++){
+      let row = g[i].filter(v => v);
+      let merged = [];
+      for(let j = 0; j < row.length; j++){
+        if(j < row.length - 1 && row[j] === row[j + 1]){
+          merged.push(row[j] * 2);
+          game2048Score2048 += row[j] * 2;
+          j++;
+        } else {
+          merged.push(row[j]);
+        }
+      }
+      while(merged.length < 4) merged.push(0);
+      g[i] = merged;
+    }
+  } else if(direction === "right" || direction === "ArrowRight"){
+    for(let i = 0; i < 4; i++){
+      let row = g[i].filter(v => v);
+      let merged = [];
+      for(let j = 0; j < row.length; j++){
+        if(j < row.length - 1 && row[j] === row[j + 1]){
+          merged.push(row[j] * 2);
+          game2048Score2048 += row[j] * 2;
+          j++;
+        } else {
+          merged.push(row[j]);
+        }
+      }
+      while(merged.length < 4) merged.push(0);
+      g[i] = [...Array(4 - merged.length).fill(0), ...merged];
+    }
+  }
+  
+  moved = JSON.stringify(g) !== JSON.stringify(game2048Grid);
+  if(moved){
+    game2048Grid = g;
+    add2048Tile();
+    update2048Display();
+    check2048GameState();
+  } else {
+    game2048History.pop();
+  }
+  return moved;
+}
+
+function check2048GameState(){
+  let hasEmpty = false;
+  for(let i = 0; i < 4; i++){
+    for(let j = 0; j < 4; j++){
+      if(game2048Grid[i][j] === 0) hasEmpty = true;
+      if(game2048Grid[i][j] >= 2048){
+        game2048Active = false;
+        show2048Message("🎉 You won!");
+        return;
+      }
+    }
+  }
+  if(!hasEmpty){
+    for(let i = 0; i < 4; i++){
+      for(let j = 0; j < 4; j++){
+        if((i > 0 && game2048Grid[i][j] === game2048Grid[i-1][j]) ||
+           (j > 0 && game2048Grid[i][j] === game2048Grid[i][j-1])){
+          return;
+        }
+      }
+    }
+    game2048Active = false;
+    show2048Message("Game Over");
+  }
+}
+
+function show2048Message(msg){
+  if(game2048Message){
+    game2048Message.textContent = msg;
+    game2048Message.style.display = "flex";
+  }
+}
+
+function undo2048(){
+  if(game2048History.length === 0) return;
+  game2048Grid = game2048History.pop();
+  update2048Display();
+}
+
+function handle2048Key(e){
+  if(!game2048Overlay || !game2048Overlay.classList.contains("active")) return;
+  if(e.key === "Escape"){
+    e.preventDefault();
+    e.stopPropagation();
+    close2048Game();
+    return;
+  }
+  const moves = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
+  if(moves.includes(e.key)){
+    e.preventDefault();
+    e.stopPropagation();
+    move2048(e.key);
+  }
+}
+
+function open2048Game(){
+  if(!authToken || !authUsername){
+    sync2048AuthState();
+    requireLoginForFeature("2048 game");
+    return;
+  }
+  game2048Overlay.classList.add("active");
+  fetch2048Data();
+  init2048Grid();
+  update2048Display();
+}
+
+function close2048Game(){
+  game2048Overlay.classList.remove("active");
+  if(game2048Message) game2048Message.style.display = "none";
+  game2048Active = false;
+  if(authToken && authUsername && game2048Score2048 > 0){
+    fetch(`/api/2048/score?token=${encodeURIComponent(authToken)}&score=${game2048Score2048}`, {method:"POST"})
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if(data && typeof data.your_highscore === "number"){
+          game2048UserBest = data.your_highscore;
+        }
+        fetch2048Data();
+      })
+      .catch(() => {});
+  }
+}
+
+function init2048Game(){
+  try {
+    if(game2048Btn) game2048Btn.addEventListener("click", open2048Game);
+    if(game2048CloseBtn) game2048CloseBtn.addEventListener("click", close2048Game);
+    if(game2048NewBtn) game2048NewBtn.addEventListener("click", () => { 
+      if(game2048Message) game2048Message.style.display = "none"; 
+      init2048Grid(); 
+      update2048Display(); 
+    });
+    if(game2048UndoBtn) game2048UndoBtn.addEventListener("click", undo2048);
+    initDockHideBtn(game2048Btn, game2048HideBtn, "maxistreams.dock.2048.collapsed");
+    document.addEventListener("keydown", handle2048Key);
+    sync2048AuthState();
+    fetch2048Data();
+    if(game2048PollTimer) clearInterval(game2048PollTimer);
+    game2048PollTimer = setInterval(fetch2048Data, 10000);
+  } catch(_){}
 }
 
 function initSnakeGame(){
@@ -4250,6 +5307,7 @@ let userFavoritePaths = new Set();
 let browseLibraryItems = []; // cache of all folder items from last loadBrowseDashboard call
 let browseActiveSection = "all"; // "all" | "shows" | "movies"
 let browseMoviesCache = null;    // cached flat movie list from /api/movies_flat
+let browseBreadcrumb = []; // Track breadcrumb path for navigation display
 
 function syncFavoriteStars(){
   const loggedIn = Boolean(authToken && authUsername);
@@ -4306,6 +5364,100 @@ function fetchFavorites(){
       renderFavoritesSection();
     })
     .catch(() => {});
+}
+
+function fetchFavorites(){
+  if(!authToken){
+    userFavoritePaths = new Set();
+    syncFavoriteStars();
+    renderFavoritesSection();
+    return;
+  }
+  fetch(`/api/favorites?token=${encodeURIComponent(authToken)}`)
+    .then(r => r.ok ? r.json() : null)
+    .then(data => {
+      if(!data) return;
+      userFavoritePaths = new Set(Array.isArray(data.paths) ? data.paths : []);
+      syncFavoriteStars();
+      renderFavoritesSection();
+    })
+    .catch(() => {});
+}
+
+/* ── Watch Time Tracking ──────────────────────────────── */
+let watchTimeTrackingInterval = null;
+let lastWatchTimeReportedAt = Date.now();
+
+function startWatchTimeTracking() {
+  if(watchTimeTrackingInterval) return;
+  if(!authToken) return;
+  
+  watchTimeTrackingInterval = setInterval(() => {
+    if(!authToken || !activeSlot || currentChannelId) return;
+    
+    const now = Date.now();
+    const secondsElapsed = Math.floor((now - lastWatchTimeReportedAt) / 1000);
+    if(secondsElapsed < 5) return; // Only report every 5 seconds
+    
+    lastWatchTimeReportedAt = now;
+    fetch(`/api/watch_time/add?seconds=${secondsElapsed}&token=${encodeURIComponent(authToken)}`, {
+      method: "POST",
+      keepalive: true
+    }).catch(() => {});
+  }, 5000);
+}
+
+function stopWatchTimeTracking() {
+  if(watchTimeTrackingInterval) {
+    clearInterval(watchTimeTrackingInterval);
+    watchTimeTrackingInterval = null;
+  }
+}
+
+function fetchWatchTimeLeaderboard() {
+  fetch("/api/watch_time/leaderboard")
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(data => {
+      if(!data || !Array.isArray(data.leaderboard)) return;
+      displayWatchTimeLeaderboard(data.leaderboard);
+    })
+    .catch(() => {
+      if(watchTimeLeaderboardList) {
+        watchTimeLeaderboardList.innerHTML = '<div class="watch-time-empty">Could not load leaderboard</div>';
+      }
+    });
+}
+
+function displayWatchTimeLeaderboard(entries) {
+  if(!watchTimeLeaderboardList) return;
+  
+  if(!entries || entries.length === 0) {
+    watchTimeLeaderboardList.innerHTML = '<div class="watch-time-empty">No watch time recorded yet</div>';
+    return;
+  }
+  
+  watchTimeLeaderboardList.innerHTML = entries.map((entry, index) => {
+    const hours = Math.floor(entry.watch_time_seconds / 3600);
+    const minutes = Math.floor((entry.watch_time_seconds % 3600) / 60);
+    const timeStr = hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
+    
+    return `<div class="watch-time-entry">
+      <div class="watch-time-entry-rank">${index + 1}</div>
+      <div class="watch-time-entry-name">${entry.username || "Anonymous"}</div>
+      <div class="watch-time-entry-hours">${timeStr}</div>
+    </div>`;
+  }).join("");
+}
+
+function toggleWatchTimeLeaderboard() {
+  if(!watchTimeLeaderboard) return;
+  watchTimeLeaderboardVisible = !watchTimeLeaderboardVisible;
+  if(watchTimeLeaderboardVisible) {
+    watchTimeLeaderboard.style.display = "block";
+    fetchWatchTimeLeaderboard();
+  } else {
+    watchTimeLeaderboard.style.display = "none";
+  }
 }
 
 function toggleFavorite(path, name){
@@ -4889,6 +6041,7 @@ let currentFolderPlayPath = "";
 // Navigation history stack — each entry is a state to restore when back is clicked
 const navStack = [];
 let navStackSuppressNext = false; // set true to skip one auto-push
+let currentScrollTop = 0; // Store scroll position before navigation
 let pendingSeekRequest = false;
 let lastStablePlaybackTime = 0;
 let onDemandDurationSeconds = 0;
@@ -5517,6 +6670,7 @@ function setAuthState(token="", username=""){
   syncSuggestionsAuthState();
   syncThemeAuthHint();
   refreshAdminEntryButton();
+  initWatchTimeLeaderboard();
   fetchCookieCount();
   fetchBluntCount();
   fetchSnakeData();
@@ -7468,6 +8622,46 @@ function setNowPlayingTitle(title){
   requestAnimationFrame(positionPlaybackUiUnderStream);
 }
 
+function displaySeriesInfo(displayPath) {
+  if(!displayPath || !seriesInfoPanel) return;
+  
+  const parts = displayPath.split("/").map(p => p.trim()).filter(Boolean);
+  if(parts.length < 2) {
+    seriesInfoPanel.style.display = "none";
+    return;
+  }
+  
+  const seriesName = parts[parts.length - 2];
+  const filename = parts[parts.length - 1];
+  
+  // Extract season and episode from filename
+  // Matches patterns like: S01E05, S2E10, etc.
+  const seasonEpisodeMatch = filename.match(/[Ss](\d+)[Ee](\d+)/i);
+  
+  let details = "";
+  if(seasonEpisodeMatch) {
+    const season = parseInt(seasonEpisodeMatch[1], 10);
+    const episode = parseInt(seasonEpisodeMatch[2], 10);
+    
+    // Extract episode title if present (after - or .)
+    let episodeTitle = filename;
+    const titleMatch = filename.match(/[Ee]\d+\s*(?:[-–.]\s*)?(.+?)(?:\.[^.]+)?$/);
+    if(titleMatch) {
+      episodeTitle = titleMatch[1].trim();
+    }
+    
+    seriesInfoTitle.textContent = seriesName;
+    details = `Season ${season} • Episode ${episode}`;
+    if(episodeTitle && episodeTitle !== filename) {
+      details += ` • ${episodeTitle}`;
+    }
+    seriesInfoDetails.textContent = details;
+    seriesInfoPanel.style.display = "block";
+  } else {
+    seriesInfoPanel.style.display = "none";
+  }
+}
+
 function setSelectedBrowseItem(item){
   if(selectedBrowseItem && selectedBrowseItem !== item){
     selectedBrowseItem.classList.remove("selected");
@@ -7581,7 +8775,8 @@ function stopAndShowHome(){
       pushNav({type:"folder_play", path:currentFolderPlayPath, playMode:onDemandPlayMode,
                folderLabel:currentFolderPlayPath.split("/").pop()});
     } else {
-      pushNav({type:"browse", path:currentPath, section:browseActiveSection});
+      const scrollPos = getScrollTop();
+      pushNav({type:"browse", path:currentPath, section:browseActiveSection, scrollTop:scrollPos});
     }
   }
   searchInput.value = "";
@@ -8048,6 +9243,7 @@ if(onDemandQueueSearch){
 const playerPlayPauseBtn = document.getElementById("playerPlayPauseBtn");
 const playerMuteBtn = document.getElementById("playerMuteBtn");
 const playerVolumeSlider = document.getElementById("playerVolumeSlider");
+const playerPipBtn = document.getElementById("playerPipBtn");
 const playerFullscreenBtn = document.getElementById("playerFullscreenBtn");
 const playerAutoplayLabel = document.getElementById("playerAutoplayLabel");
 const playerNextEpisodeBtn = document.getElementById("playerNextEpisodeBtn");
@@ -8055,10 +9251,16 @@ const playerBluntBtn = document.getElementById("playerBluntBtn");
 const playerSubtitleWrap = document.getElementById("playerSubtitleWrap");
 const playerSubtitleBtn = document.getElementById("playerSubtitleBtn");
 const playerSubtitleMenu = document.getElementById("playerSubtitleMenu");
+const seriesInfoPanel = document.getElementById("seriesInfoPanel");
+const seriesInfoTitle = document.getElementById("seriesInfoTitle");
+const seriesInfoDetails = document.getElementById("seriesInfoDetails");
+const watchTimeLeaderboard = document.getElementById("watchTimeLeaderboard");
+const watchTimeLeaderboardList = document.getElementById("watchTimeLeaderboardList");
 
 let currentSubtitleTracks = [];
 let pendingSubtitleTracks = null;
 let activeSubtitleLang = "off";
+let watchTimeLeaderboardVisible = false;
 
 function setupSubtitleTracks(tracks) {
   [...video.querySelectorAll("track")].forEach(t => video.removeChild(t));
@@ -8183,6 +9385,23 @@ if(playerFullscreenBtn){
       document.exitFullscreen().catch(() => {});
     }
   });
+}
+
+if(playerPipBtn){
+  playerPipBtn.addEventListener("click", () => {
+    if(!document.pictureInPictureEnabled) {
+      setStatus("Picture in Picture not supported");
+      return;
+    }
+    if(document.pictureInPictureElement) {
+      document.exitPictureInPicture().catch(() => {});
+    } else {
+      video.requestPictureInPicture().catch(() => {
+        setStatus("Could not enter Picture in Picture");
+      });
+    }
+  });
+  playerPipBtn.style.display = document.pictureInPictureEnabled ? "" : "none";
 }
 
 document.addEventListener("fullscreenchange", () => {
@@ -8367,6 +9586,7 @@ function stopCurrentStream(){
 
 function stopVideo() {
   playRequestToken++;
+  stopWatchTimeTracking();
   if(currentChannelId) viewerLeave();
   stopCurrentStream();
   resetPlayer();
@@ -8400,6 +9620,7 @@ function showSkeleton(item, loadingText="Loading stream...", retryable=false){
   lastLoadingItem = item;
   if(contentRoot) contentRoot.classList.remove("folder-prompt-mode");
   if(contentRoot) contentRoot.classList.add("playback-mode");
+  hideBrowseDashboard();
   mediaStage.style.display="flex";
   loadingImage.style.display="block";
   startOnDemandLoadingUI("Preparing on-demand stream...");
@@ -8542,7 +9763,11 @@ function playHLS(url, hideTimeline=false, title="", folder=false, sidebarItem=nu
       setOnDemandPreviewText(`Playing ${title}`);
       setSelectionPreview(title);
     }
-    if(title && !isChannel) setNowPlayingTitle(title);
+    if(title && !isChannel) {
+      setNowPlayingTitle(title);
+      displaySeriesInfo(title);
+      startWatchTimeTracking();
+    }
 
     // Call video.play() for both channel and on-demand.
     // If blocked by autoplay policy (no user gesture on page load), show a
@@ -8647,7 +9872,8 @@ function setMode(m){
         pushNav({type:"folder_play", path:currentFolderPlayPath, playMode:onDemandPlayMode,
                  folderLabel:currentFolderPlayPath.split("/").pop()});
       } else {
-        pushNav({type:"browse", path:currentPath, section:browseActiveSection});
+        const scrollPos = getScrollTop();
+        pushNav({type:"browse", path:currentPath, section:browseActiveSection, scrollTop:scrollPos});
       }
     }
   }
@@ -8791,8 +10017,9 @@ function makeBrowseCard(name, path, sub, progressPct, onclick, isFolder = true, 
   const cover = document.createElement("div");
   cover.className = "browse-card-cover";
   const img = document.createElement("img");
-  img.src = `/api/folder_cover?path=${encodeURIComponent(path)}`;
   img.alt = "";
+  img.dataset.path = path;
+  img.dataset.lazyLoaded = 'false';
   img.onerror = () => { img.style.display = "none"; placeholder.style.display = ""; };
   const placeholder = document.createElement("span");
   placeholder.className = "browse-card-cover-placeholder";
@@ -8800,6 +10027,12 @@ function makeBrowseCard(name, path, sub, progressPct, onclick, isFolder = true, 
   placeholder.textContent = isFolder ? "📁" : "🎬";
   cover.appendChild(img);
   cover.appendChild(placeholder);
+  // Lazy load image when added to DOM
+  if (window.lazyImageManager) {
+    window.lazyImageManager.observe(img);
+  } else {
+    img.src = `/api/folder_cover?path=${encodeURIComponent(path)}`;
+  }
   // Favorite star button (only shown when logged in, via syncFavoriteStars)
   if(showFav){
     const favBtn = document.createElement("button");
@@ -8955,6 +10188,13 @@ function loadBrowseDashboard(items){
     contentRoot.classList.add("browse-root-mode");
     contentRoot.classList.remove("folder-prompt-mode");
   }
+
+  // Reset breadcrumb to root (no breadcrumb needed at dashboard)
+  browseBreadcrumb = [];
+  
+  // Clear any breadcrumb display in the sidebar
+  const breadcrumbContainer = document.getElementById("browseBreadcrumb");
+  if(breadcrumbContainer) breadcrumbContainer.innerHTML = "";
 
   // Cache library items for favorites rendering
   browseLibraryItems = Array.isArray(items) ? items : [];
@@ -9119,6 +10359,31 @@ function pushNav(state){
   updateContentBackBtn();
 }
 
+function getScrollTop(){
+  return list ? list.scrollTop : 0;
+}
+
+function setScrollTop(value){
+  if(list) list.scrollTop = value;
+}
+
+function buildBreadcrumbHTML(pathArray, section){
+  if(!pathArray || pathArray.length === 0) return "";
+  let html = '<div class="breadcrumb-nav">';
+  html += '<a href="#" onclick="event.preventDefault(); loadBrowseDashboard(browseLibraryItems);" class="breadcrumb-item breadcrumb-home">📂 Library</a>';
+  
+  pathArray.forEach((item, idx) => {
+    html += '<span class="breadcrumb-sep">/</span>';
+    if(idx === pathArray.length - 1){
+      html += `<span class="breadcrumb-item breadcrumb-current">${item.label}</span>`;
+    } else {
+      html += `<a href="#" class="breadcrumb-item" onclick="event.preventDefault(); loadFolder('${item.path}'); return false;">${item.label}</a>`;
+    }
+  });
+  html += '</div>';
+  return html;
+}
+
 function navigateBack(){
   const prev = navStack.pop();
   updateContentBackBtn();
@@ -9199,6 +10464,10 @@ function navigateBack(){
     if(prev.section) browseActiveSection = prev.section;
     currentPath = prev.path;
     loadFolder(prev.path);
+    // Restore scroll position after content loads
+    if(typeof prev.scrollTop !== 'undefined' && prev.scrollTop > 0){
+      setTimeout(() => setScrollTop(prev.scrollTop), 100);
+    }
   }
 }
 
@@ -9609,7 +10878,8 @@ function wireUpFolderPlayButtons(i, chronoPath){
       pendingOnDemand = false;
       currentOnDemandPath = d.source_path || "";
       // Save where we were browsing so back button can return to it
-      pushNav({type:"browse", path:currentPath, section:browseActiveSection});
+      const scrollPos = getScrollTop();
+      pushNav({type:"browse", path:currentPath, section:browseActiveSection, scrollTop:scrollPos});
       currentFolderPlayPath = effectivePath;
       onDemandBaseOffsetSeconds = d.resume_seek_seconds > 0 ? d.resume_seek_seconds : 0;
       setOnDemandDuration(d.duration_seconds);
@@ -9655,7 +10925,8 @@ function wireUpFolderPlayButtons(i, chronoPath){
 function loadFolder(path, sidebarOnly = false){
   // Push previous location before navigating to a new folder
   if(!sidebarOnly && mode === "browse" && path !== currentPath && currentPath){
-    pushNav({type:"browse", path:currentPath, section:browseActiveSection});
+    const scrollPos = getScrollTop();
+    pushNav({type:"browse", path:currentPath, section:browseActiveSection, scrollTop:scrollPos});
   }
   if(!sidebarOnly) currentPath = path;
   const token = listLoadToken;
@@ -9671,9 +10942,24 @@ function loadFolder(path, sidebarOnly = false){
         homeText.style.display="none";
         stopVideo();
         if(isRoot){
+          // Reset breadcrumb at root
+          browseBreadcrumb = [];
+          const breadcrumbContainer = document.getElementById("browseBreadcrumb");
+          if(breadcrumbContainer) breadcrumbContainer.innerHTML = "";
           loadBrowseDashboard(items);
         } else {
           hideBrowseDashboard();
+          // Update breadcrumb for subfolder
+          const pathParts = path.split("/").filter(p => p);
+          const rootParts = mediaRoot.split("/").filter(p => p).length;
+          browseBreadcrumb = pathParts.slice(rootParts).map((part, idx) => {
+            const fullPath = "/" + pathParts.slice(0, rootParts + idx + 1).join("/");
+            return { label: part, path: fullPath };
+          });
+          const breadcrumbContainer = document.getElementById("browseBreadcrumb");
+          if(breadcrumbContainer && browseBreadcrumb.length > 0){
+            breadcrumbContainer.innerHTML = buildBreadcrumbHTML(browseBreadcrumb, browseActiveSection);
+          }
         }
       }
 
@@ -9771,7 +11057,8 @@ function loadFolder(path, sidebarOnly = false){
               pendingOnDemand = false;
               currentOnDemandPath = d.source_path || i.path;
               // Push current browse location so back button can return
-              pushNav({type:"browse", path:currentPath, section:browseActiveSection});
+              const scrollPos = getScrollTop();
+              pushNav({type:"browse", path:currentPath, section:browseActiveSection, scrollTop:scrollPos});
               onDemandBaseOffsetSeconds = 0;
               setOnDemandDuration(d.duration_seconds);
               setOnDemandPlayMode(d.play_mode || "single");
@@ -10046,6 +11333,8 @@ window.addEventListener("beforeunload", sendPresenceOffline);
 initThemePicker();
 initCookieClicker();
 initBluntClicker();
+initAcidTab();
+init2048Game();
 initSnakeGame();
 initSuggestionsBoard();
 scheduleFourTwenty();
