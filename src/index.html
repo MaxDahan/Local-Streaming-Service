@@ -1156,42 +1156,6 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
 #playerPipBtn:hover {
   opacity:1 !important;
 }
-/* ── Series/Movie Info Panel ───────────────────────────── */
-.series-info-panel {
-  position:absolute;
-  left:50%;
-  transform:translateX(-50%);
-  width:min(92%, 1400px);
-  background:color-mix(in srgb, var(--bg-card) 88%, #000 12%);
-  border:1px solid var(--border-card);
-  border-radius:12px;
-  padding:12px 14px;
-  box-shadow:0 8px 24px rgba(0,0,0,0.22);
-  z-index:2;
-  margin-top:8px;
-}
-.content.playback-mode .series-info-panel {
-  top:var(--series-info-top, 0px);
-}
-.series-info-content {
-  display:flex;
-  flex-direction:column;
-  gap:6px;
-}
-.series-info-title {
-  font-size:14px;
-  font-weight:600;
-  color:var(--text-main);
-  line-height:1.4;
-}
-.series-info-details {
-  font-size:12px;
-  color:var(--text-muted);
-  line-height:1.5;
-  display:flex;
-  flex-wrap:wrap;
-  gap:12px;
-}
 /* ── Home page cards ─────────────────────────────────── */
 .fullscreen-chat {
   position:absolute;
@@ -3559,12 +3523,6 @@ window.coverLoader = (() => {
     <div class="chat-input-wrap">
       <input id="chatInput" name="chat-message" type="text" maxlength="500" placeholder="Type a message..." autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore />
       <button id="chatSendBtn" type="button">Send</button>
-    </div>
-  </div>
-  <div id="seriesInfoPanel" class="series-info-panel" style="display:none;">
-    <div class="series-info-content">
-      <div class="series-info-title" id="seriesInfoTitle"></div>
-      <div class="series-info-details" id="seriesInfoDetails"></div>
     </div>
   </div>
 </div>
@@ -8606,6 +8564,12 @@ function setNowPlayingTitle(title){
     return;
   }
 
+  // Many shows keep every episode in one folder, so the season is only in the filename
+  const marker = (currentOnDemandPath.split("/").pop() || "").match(/S(\d{1,4})[\s._]*E\d|\b(\d{1,2})x\d{2}\b/i);
+  const season = marker ? Number(marker[1] || marker[2]) : 0; // season 0 means specials
+  const folderNamesSeason = parts.slice(0, -1).some(part => /(season|saison|series|book)[\s._-]*\d|^S\d{1,2}$/i.test(part));
+  if(season && !folderNamesSeason) parts.splice(parts.length - 1, 0, `Season ${season}`);
+
   nowPlaying.innerHTML = parts.map((part, index) => {
     const chip = `<span class="now-chip">${part}</span>`;
     return index < parts.length - 1 ? `${chip}<span class="now-sep">/</span>` : chip;
@@ -8613,24 +8577,6 @@ function setNowPlayingTitle(title){
 
   setOnDemandPreviewText(`Playing ${formattedTitle}`);
   requestAnimationFrame(positionPlaybackUiUnderStream);
-}
-
-function displaySeriesInfo(displayPath) {
-  if(!seriesInfoPanel) return;
-  // The display title is "Show / Season / E05 - Name"; the season number only
-  // survives in the source filename.
-  const parts = String(displayPath || "").split(" / ");
-  const file = currentOnDemandPath.split("/").pop() || "";
-  const marker = file.match(/S(\d{1,4})[\s._]*E(\d{1,3})/i) || file.match(/\b(\d{1,2})x(\d{2})\b/i);
-  if(parts.length < 2 || !marker){
-    seriesInfoPanel.style.display = "none";
-    return;
-  }
-  const episodeTitle = parts[parts.length - 1].replace(/^(?:S\d+)?E\d+\s*[-–:]?\s*/i, "");
-  seriesInfoTitle.textContent = parts[0];
-  seriesInfoDetails.textContent = [`Season ${Number(marker[1])}`, `Episode ${Number(marker[2])}`, episodeTitle]
-    .filter(Boolean).join(" • ");
-  seriesInfoPanel.style.display = "block";
 }
 
 function setSelectedBrowseItem(item){
@@ -9216,9 +9162,6 @@ const playerBluntBtn = document.getElementById("playerBluntBtn");
 const playerSubtitleWrap = document.getElementById("playerSubtitleWrap");
 const playerSubtitleBtn = document.getElementById("playerSubtitleBtn");
 const playerSubtitleMenu = document.getElementById("playerSubtitleMenu");
-const seriesInfoPanel = document.getElementById("seriesInfoPanel");
-const seriesInfoTitle = document.getElementById("seriesInfoTitle");
-const seriesInfoDetails = document.getElementById("seriesInfoDetails");
 
 let currentSubtitleTracks = [];
 let pendingSubtitleTracks = null;
@@ -9494,7 +9437,6 @@ function resetPlayer() {
   currentOnDemandPreviewText = "";
   onDemandBufferedSeconds = 0;
   nowPlaying.innerHTML = "";
-  if(seriesInfoPanel) seriesInfoPanel.style.display = "none";
   if(contentRoot) contentRoot.classList.remove("playback-mode");
   if(contentRoot) contentRoot.classList.remove("folder-prompt-mode");
   if(contentRoot) contentRoot.classList.remove("queue-open");
@@ -9727,7 +9669,6 @@ function playHLS(url, hideTimeline=false, title="", folder=false, sidebarItem=nu
     }
     if(title && !isChannel) {
       setNowPlayingTitle(title);
-      displaySeriesInfo(title);
     }
 
     // Call video.play() for both channel and on-demand.
