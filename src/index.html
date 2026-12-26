@@ -2900,7 +2900,9 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
   height:100%;
   object-fit:contain;
   display:block;
+  transition:opacity 120ms ease;
 }
+.browse-card-cover img.cover-waiting { opacity:0; }
 .browse-card-cover-placeholder {
   font-size:32px;
   opacity:0.45;
@@ -3275,29 +3277,40 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
 }
 </style>
 <script>
-// Loads cover art as it scrolls into view, strictly in page order (top to
-// bottom), a few at a time.
+// Loads cover art as it scrolls into view. Several download at once, but they
+// are revealed strictly in page order (top to bottom, left to right).
 window.coverLoader = (() => {
   const pending = new Set();
-  let active = 0;
+  const inFlight = []; // oldest first
   const pageOrder = (a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) ? -1 : 1;
+  function reveal(){
+    while(inFlight.length && inFlight[0].done) inFlight.shift().img.classList.remove("cover-waiting");
+  }
   function pump(){
     const queue = [...pending].sort(pageOrder);
-    while(active < 4 && queue.length){
+    while(inFlight.length < 6 && queue.length){
       const img = queue.shift();
       pending.delete(img);
       observer.unobserve(img);
-      active++;
-      const done = () => { active--; pump(); };
-      img.addEventListener("load", done, {once:true});
-      img.addEventListener("error", done, {once:true});
+      const request = {img, done:false};
+      inFlight.push(request);
+      const finish = () => {
+        if(request.done) return;
+        request.done = true;
+        reveal();
+        pump();
+      };
+      img.addEventListener("load", finish, {once:true});
+      img.addEventListener("error", finish, {once:true});
+      setTimeout(finish, 8000); // one stuck request must not hold back the rest
+      img.classList.add("cover-waiting");
       img.src = `/api/folder_cover?path=${encodeURIComponent(img.dataset.path)}`;
     }
   }
   const observer = new IntersectionObserver(entries => {
     entries.forEach(e => e.isIntersecting ? pending.add(e.target) : pending.delete(e.target));
     pump();
-  }, {rootMargin:"200px"});
+  }, {rootMargin:"0px 0px 200px 0px"});
   return { observe: img => observer.observe(img) };
 })();
 </script>
