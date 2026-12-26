@@ -3003,6 +3003,54 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
   margin:0;
 }
 
+/* ── Browse card views: posters (default), squares, text ── */
+.browse-view-toggle {
+  display:flex;
+  justify-content:flex-end;
+  align-items:center;
+  gap:4px;
+  margin:8px 0;
+  font-size:12px;
+  color:var(--text-muted);
+}
+.browse-view-toggle button {
+  padding:5px 12px;
+  border-radius:8px;
+  border:1px solid var(--border-card);
+  background:var(--bg-card);
+  color:var(--text-main);
+  font-size:12px;
+  cursor:pointer;
+}
+.browse-view-toggle button.active {
+  background:var(--accent-grad);
+  color:var(--accent-text);
+  border-color:transparent;
+  font-weight:700;
+}
+.content[data-card-view="square"] .browse-card-cover,
+.content[data-card-view="square"] .browse-card-skeleton { aspect-ratio:1; }
+.content[data-card-view="square"] .browse-card-cover img { object-fit:cover; object-position:50% 25%; }
+.content[data-card-view="text"] .browse-cards { grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:8px; }
+.content[data-card-view="text"] .browse-card { flex-direction:row; align-items:center; }
+.content[data-card-view="text"] .browse-card:hover { transform:none; }
+.content[data-card-view="text"] #browseRecentCards .browse-card { flex-basis:220px; width:220px; }
+.content[data-card-view="text"] .browse-card-skeleton { aspect-ratio:auto; min-height:52px; }
+/* The cover shrinks to just its favorite / remove buttons, after the title */
+.content[data-card-view="text"] .browse-card-cover {
+  order:1;
+  width:auto;
+  aspect-ratio:auto;
+  background:none;
+  overflow:visible;
+  gap:4px;
+  padding-right:8px;
+}
+.content[data-card-view="text"] .browse-card-cover img,
+.content[data-card-view="text"] .browse-card-cover-placeholder { display:none !important; }
+.content[data-card-view="text"] .browse-fav-btn,
+.content[data-card-view="text"] .browse-remove-btn { position:static; }
+
 /* Breadcrumb navigation */
 .breadcrumb-nav {
   display:flex;
@@ -3343,6 +3391,12 @@ window.coverLoader = (() => {
       <button class="browse-section-tab active" data-section="all">All Media</button>
       <button class="browse-section-tab" data-section="shows">📺 Shows &amp; Series</button>
       <button class="browse-section-tab" data-section="movies">🎬 Movies</button>
+    </div>
+    <div class="browse-view-toggle" id="browseViewToggle" role="group" aria-label="Card view">
+      <span>View</span>
+      <button type="button" data-view="poster">Posters</button>
+      <button type="button" data-view="square">Squares</button>
+      <button type="button" data-view="text">Text</button>
     </div>
     <!-- Show sub-genre tabs (visible when section = all or shows) -->
     <div class="browse-cat-tabs" id="browseCatTabs">
@@ -10063,6 +10117,26 @@ const MOVIE_FOLDER_GENRE_MAP = {
   "Movies":                "all",
   "Trailers":              "trailers",
 };
+
+const CARD_VIEW_KEY = "maxistreams.browse.cardView";
+
+function setCardView(view){
+  if(!contentRoot) return;
+  const chosen = ["square", "text"].includes(view) ? view : "poster";
+  contentRoot.dataset.cardView = chosen;
+  document.querySelectorAll("#browseViewToggle button").forEach(button => {
+    const active = button.dataset.view === chosen;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  return chosen;
+}
+
+document.getElementById("browseViewToggle").addEventListener("click", e => {
+  const button = e.target.closest("button");
+  if(button) localStorage.setItem(CARD_VIEW_KEY, setCardView(button.dataset.view));
+});
+setCardView(localStorage.getItem(CARD_VIEW_KEY));
 
 function loadBrowseDashboard(items){
   if(!browseDashboard) return;
