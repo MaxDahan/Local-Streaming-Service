@@ -342,6 +342,11 @@ video.live-channel::-webkit-media-controls-overlay-play-button { display:none !i
   letter-spacing:0.03em;
   text-transform:uppercase;
 }
+.home-card-title {
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
 .home-live-count {
   margin:0;
   color:var(--text-main);
@@ -3274,9 +3279,13 @@ window.coverLoader = (() => {
       </div>
     </div>
     <div class="home-live-card" id="libraryStatsCard" style="display:none;">
-      <h3>📚 Library Stats</h3>
-      <div id="libraryStats" class="library-stats"></div>
-      <p class="home-live-users-empty" id="libraryStatsNote"></p>
+      <h3 class="home-card-title">📚 Library Stats
+        <button type="button" class="browse-section-hide-btn" id="libraryStatsToggle" onclick="toggleLibraryStats()" aria-controls="libraryStatsBody" aria-expanded="true">Hide</button>
+      </h3>
+      <div id="libraryStatsBody">
+        <div id="libraryStats" class="library-stats"></div>
+        <p class="home-live-users-empty" id="libraryStatsNote"></p>
+      </div>
     </div>
     <div class="home-actions">
       <button class="home-action" onclick="playRandomChannel()">🎲 Random Channel</button>
@@ -5250,9 +5259,27 @@ function fetchLibraryStats() {
       document.getElementById("libraryStatsNote").textContent = stats.probed < stats.files
         ? `Bitrate and language scan: ${stats.probed.toLocaleString()} of ${stats.files.toLocaleString()} files so far.`
         : "";
+      setLibraryStatsCollapsed(localStorage.getItem(LIBRARY_STATS_COLLAPSED_KEY) === "1");
       card.style.display = "";
     })
     .catch(() => {});
+}
+
+const LIBRARY_STATS_COLLAPSED_KEY = "maxistreams.home.libraryStatsCollapsed";
+
+function setLibraryStatsCollapsed(collapsed){
+  const body = document.getElementById("libraryStatsBody");
+  const button = document.getElementById("libraryStatsToggle");
+  if(!body || !button) return;
+  body.style.display = collapsed ? "none" : "";
+  button.textContent = collapsed ? "Show" : "Hide";
+  button.setAttribute("aria-expanded", String(!collapsed));
+}
+
+function toggleLibraryStats(){
+  const collapsed = document.getElementById("libraryStatsBody").style.display !== "none";
+  localStorage.setItem(LIBRARY_STATS_COLLAPSED_KEY, collapsed ? "1" : "0");
+  setLibraryStatsCollapsed(collapsed);
 }
 
 function fetchWatchTimeLeaderboard() {
