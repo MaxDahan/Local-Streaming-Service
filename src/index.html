@@ -2051,82 +2051,6 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
   white-space:nowrap;
   pointer-events:none;
 }
-/* ── Acid Tab Clicker ────────────────────────────────── */
-.acid-dock {
-  position:fixed;
-  right:398px;
-  bottom:18px;
-  z-index:50;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:3px;
-}
-.acid-btn {
-  width:52px;
-  height:52px;
-  border-radius:999px;
-  border:1px solid var(--border-input);
-  cursor:pointer;
-  background:linear-gradient(145deg, color-mix(in srgb, var(--bg-card) 78%, #fff 22%), var(--bg-button));
-  font-size:26px;
-  line-height:1;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  box-shadow:0 8px 20px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.12);
-  transition:transform 100ms ease, box-shadow 100ms ease;
-  user-select:none;
-}
-.acid-btn.is-locked {
-  filter:grayscale(1);
-  opacity:0.55;
-  cursor:not-allowed;
-}
-.acid-btn:hover {
-  transform:translateY(-1px) scale(1.05);
-  box-shadow:0 10px 24px rgba(0,0,0,0.32);
-}
-.acid-btn.is-locked:hover {
-  transform:none;
-  box-shadow:0 8px 20px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.12);
-}
-.acid-btn:active {
-  transform:scale(0.88);
-  box-shadow:0 4px 10px rgba(0,0,0,0.28);
-}
-#acidOverlay {
-  display:none;
-  position:fixed;
-  inset:0;
-  z-index:9990;
-  pointer-events:none;
-}
-#acidOverlay.active {
-  display:block;
-}
-@keyframes acidEffectCycle {
-  0% { filter:hue-rotate(0deg) blur(0px) brightness(1); }
-  33% { filter:hue-rotate(120deg) blur(2px) brightness(1.1); }
-  66% { filter:hue-rotate(240deg) blur(1px) brightness(0.9); }
-  100% { filter:hue-rotate(360deg) blur(0px) brightness(1); }
-}
-#acidOverlay.active {
-  animation:acidEffectCycle 1.5s infinite linear;
-}
-.acid-timer {
-  font-size:11px;
-  font-weight:800;
-  color:var(--text-main);
-  letter-spacing:0.03em;
-  text-align:center;
-  min-width:52px;
-  pointer-events:auto;
-  background:color-mix(in srgb, var(--bg-card) 90%, #000 10%);
-  border:1px solid var(--border-input);
-  border-radius:8px;
-  padding:2px 6px;
-  box-shadow:0 2px 6px rgba(0,0,0,0.18);
   cursor:default;
 }
 /* ── 2048 Minigame ───────────────────────────────────── */
@@ -3249,10 +3173,18 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
   .theme-dock { right:12px; bottom:12px; }
   .user-dock { right:76px; bottom:12px; }
   .cookie-dock { right:140px; bottom:12px; }
-  .acid-dock { right:204px; bottom:12px; }
+  .blunt-dock { right:204px; bottom:12px; }
   .game2048-dock { right:268px; bottom:12px; }
-  .blunt-dock { right:332px; bottom:12px; }
-  .snake-dock { right:396px; bottom:12px; }
+  .snake-dock { right:332px; bottom:12px; }
+}
+
+@media (max-width: 600px) {
+  .theme-dock { right:12px; bottom:12px; }
+  .user-dock { right:12px; bottom:76px; }
+  .cookie-dock { right:12px; bottom:140px; }
+  .blunt-dock { right:12px; bottom:204px; }
+  .game2048-dock { right:12px; bottom:268px; }
+  .snake-dock { right:12px; bottom:332px; }
 }
 
 /* ── Theme-aware scrollbars ── */
@@ -3648,12 +3580,6 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
   </div>
 </div>
 
-<div class="acid-dock" id="acidDock">
-  <button class="acid-btn is-locked" id="acidBtn" title="Please login for trippy effects" aria-label="Acid tab clicker">💊</button>
-  <span class="acid-timer" id="acidTimer" style="display:none;">20:00</span>
-  <button class="dock-hide-btn" id="acidHideBtn" title="Hide/show">&#x2212;</button>
-</div>
-
 <div class="game2048-dock" id="game2048Dock">
   <button class="game2048-btn is-locked" id="game2048Btn" title="Please login to play 2048" aria-label="2048 game">🎮</button>
   <span class="game2048-score" id="game2048Score">—</span>
@@ -3679,9 +3605,6 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
     <p id="snakeAuthHint" class="snake-auth-hint">Please login to play Snake.</p>
   </div>
 </div>
-
-<!-- Acid tab effect overlay -->
-<div id="acidOverlay"></div>
 
 <!-- 2048 game overlay -->
 <div id="game2048Overlay">
@@ -4570,69 +4493,6 @@ const acidBtn = document.getElementById("acidBtn");
 const acidTimer = document.getElementById("acidTimer");
 const acidOverlay = document.getElementById("acidOverlay");
 const acidHideBtn = document.getElementById("acidHideBtn");
-let acidActive = false;
-let acidTimeLeft = 0;
-let acidTimerInterval = null;
-
-function syncAcidAuthState(){
-  if(!acidBtn) return;
-  const loggedIn = Boolean(authToken && authUsername);
-  acidBtn.classList.toggle("is-locked", !loggedIn);
-  acidBtn.title = loggedIn ? "Take the acid tab!" : "Please login for trippy effects";
-}
-
-function startAcidEffect(){
-  if(acidActive) return;
-  if(!authToken || !authUsername){
-    syncAcidAuthState();
-    requireLoginForFeature("acid tab clicker");
-    return;
-  }
-  acidActive = true;
-  acidTimeLeft = 20 * 60; // 20 minutes in seconds
-  acidOverlay.classList.add("active");
-  if(acidTimer) acidTimer.style.display = "block";
-  
-  acidTimerInterval = setInterval(() => {
-    acidTimeLeft--;
-    if(acidTimer){
-      const mins = Math.floor(acidTimeLeft / 60);
-      const secs = acidTimeLeft % 60;
-      acidTimer.textContent = `${mins}:${String(secs).padStart(2, "0")}`;
-    }
-    if(acidTimeLeft <= 0){
-      stopAcidEffect();
-    }
-  }, 1000);
-}
-
-function stopAcidEffect(){
-  acidActive = false;
-  acidOverlay.classList.remove("active");
-  if(acidTimer) acidTimer.style.display = "none";
-  if(acidTimerInterval){
-    clearInterval(acidTimerInterval);
-    acidTimerInterval = null;
-  }
-}
-
-function handleAcidKey(e){
-  if(!acidActive) return;
-  if(e.key === "Escape"){
-    e.preventDefault();
-    e.stopPropagation();
-    stopAcidEffect();
-  }
-}
-
-function initAcidTab(){
-  try {
-    if(acidBtn) acidBtn.addEventListener("click", startAcidEffect);
-    initDockHideBtn(acidBtn, acidHideBtn, "maxistreams.dock.acid.collapsed");
-    document.addEventListener("keydown", handleAcidKey);
-    syncAcidAuthState();
-  } catch(_){}
-}
 
 /* ── 2048 Minigame (#36) ─────────────────────────────── */
 const game2048Btn = document.getElementById("game2048Btn");
@@ -6666,6 +6526,7 @@ function setAuthState(token="", username=""){
   refreshForgotPasswordLink();
   syncCookieAuthState();
   syncBluntAuthState();
+  sync2048AuthState();
   syncSnakeAuthState();
   syncSuggestionsAuthState();
   syncThemeAuthHint();
@@ -11333,7 +11194,6 @@ window.addEventListener("beforeunload", sendPresenceOffline);
 initThemePicker();
 initCookieClicker();
 initBluntClicker();
-initAcidTab();
 init2048Game();
 initSnakeGame();
 initSuggestionsBoard();
