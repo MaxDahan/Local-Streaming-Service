@@ -7229,7 +7229,10 @@ function formatEpisodeTitle(name, type="file"){
       (_, epFromSeason, _seasonNum, epFromX) => `E${(epFromSeason || epFromX || "").replace(/^E/i, "")}`
     );
 
-    return cleaned.replace(/\s*[-–]\s*/g, " - ").trim();
+    // Remove any episode range/multi-episode notation (e.g., "E19 - E20" becomes "E19")
+    cleaned = cleaned.replace(/^(E\d+)\s*[-–]\s*E?\d+.*$/i, "$1");
+
+    return cleaned.trim();
   }
 
   return normalized;
@@ -8606,6 +8609,8 @@ function playHLS(url, hideTimeline=false, title="", folder=false, sidebarItem=nu
     });
     if(!isChannel){
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
+        // Reapply subtitle tracks after HLS manifest loads
+        setupSubtitleTracks(pendingSubtitleTracks !== null ? pendingSubtitleTracks : currentSubtitleTracks);
         hls.startLoad(0);
       });
       hls.on(Hls.Events.ERROR, (event, data) => {

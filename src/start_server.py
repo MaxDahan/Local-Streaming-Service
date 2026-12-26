@@ -377,6 +377,48 @@ def save_blunt_count():
         print(f"⚠️ Failed to save blunt count: {e}")
 
 
+# Watch time tracking
+WATCH_TIME_LOCK = Lock()
+WATCH_TIME_PATH = os.path.join(BASE_DIR, "output", "watch_time.json")
+WATCH_TIME_DATA = {"global_watch_time_seconds": 0, "per_user_watch_time": {}}
+
+def load_watch_time():
+    global WATCH_TIME_DATA
+    try:
+        with open(WATCH_TIME_PATH, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        WATCH_TIME_DATA = {
+            "global_watch_time_seconds": max(0, int(data.get("global_watch_time_seconds", 0) or 0)),
+            "per_user_watch_time": data.get("per_user_watch_time", {}) if isinstance(data.get("per_user_watch_time"), dict) else {}
+        }
+    except (OSError, json.JSONDecodeError, TypeError, ValueError):
+        WATCH_TIME_DATA = {"global_watch_time_seconds": 0, "per_user_watch_time": {}}
+
+def save_watch_time():
+    try:
+        os.makedirs(os.path.dirname(WATCH_TIME_PATH), exist_ok=True)
+        write_json_atomic(WATCH_TIME_PATH, WATCH_TIME_DATA)
+    except OSError as e:
+        print(f"⚠️ Failed to save watch time: {e}")
+
+def get_watch_time_leaderboard(limit=5):
+    entries = []
+    with WATCH_TIME_LOCK:
+        for username, watch_seconds in WATCH_TIME_DATA.get("per_user_watch_time", {}).items():
+            if not isinstance(username, str) or not username:
+                continue
+            try:
+                seconds = max(0, int(watch_seconds or 0))
+            except (TypeError, ValueError):
+                seconds = 0
+            if seconds <= 0:
+                continue
+            entries.append({"username": username, "watch_time_seconds": seconds})
+    
+    entries.sort(key=lambda item: (-item["watch_time_seconds"], item["username"].lower()))
+    return entries[:max(1, int(limit or 5))]
+
+
 def load_suggestions():
     global SUGGESTIONS_LIST, SUGGESTIONS_NEXT_ID
     try:
@@ -2773,6 +2815,87 @@ class Handler(SimpleHTTPRequestHandler):
             self.wfile.write(json.dumps({"count": count, "your_hits": user_hits}).encode())
             return
 
+        if self.path.startswith("/api/watch_time"):
+            parsed = urlparse(self.path)
+            qs = parse_qs(parsed.query)
+            
+            if self.path.startswith("/api/watch_time/add"):
+                token = str(qs.get("token", [""])[0]).strip()
+                seconds = int(qs.get("seconds", ["0"])[0] or "0")
+                
+                if seconds <= 0:
+                    self.send_response(400)
+                    self.send_header("Content-Type", "application/json")
+                    self.end_headers()
+                    self.wfile.write(json.dumps({"error": "Invalid seconds"}).encode())
+                    return
+                
+                user_key, username = auth_get_user_by_token(token)
+                if not user_key or not username:
+                    self.send_response(401)
+                    self.send_header("Content-Type", "application/json")
+                    self.end_headers()
+                    self.wfile.write(json.dumps({"error": "Login required"}).encode())
+                    return
+                
+                with WATCH_TIME_LOCK:
+                    WATCH_TIME_DATA["global_watch_time_seconds"] += seconds
+                    if username not in WATCH_TIME_DATA["per_user_watch_time"]:
+                        WATCH_TIME_DATA["per_user_watch_time"][username] = 0
+                    WATCH_TIME_DATA["per_user_watch_time"][username] += seconds
+                    global_time = WATCH_TIME_DATA["global_watch_time_seconds"]
+                    user_time = WATCH_TIME_DATA["per_user_watch_time"][username]
+                
+                try:
+                    save_watch_time()
+                except OSError:
+                    pass
+                
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"global": global_time, "user": user_time}).encode())
+                return
+            
+            elif self.path.startswith("/api/watch_time/leaderboard"):
+                leaderboard = get_watch_time_leaderboard(5)
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"leaderboard": leaderboard}).encode())
+                return
+
+        if self.path.startswith("/api/patch_notes"):
+            parsed = urlparse(self.path)
+            qs = parse_qs(parsed.query)
+            
+            # Load patch notes configuration
+            patch_notes_config_path = os.path.join(SCRIPT_DIR, "configurations", "patch-notes-config.json")
+            try:
+                with open(patch_notes_config_path, "r", encoding="utf-8") as f:
+                    patch_data = json.load(f)
+            except (OSError, json.JSONDecodeError):
+                patch_data = {"patch_notes": [], "subscribers": [], "settings": {"enabled": True}}
+            
+            if self.path.startswith("/api/patch_notes/latest"):
+                # Return most recent patch notes
+                notes = patch_data.get("patch_notes", [])
+                latest = notes[0] if notes else None
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"latest": latest}).encode())
+                return
+            
+            elif self.path.startswith("/api/patch_notes/all"):
+                # Return all patch notes
+                notes = patch_data.get("patch_notes", [])
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"notes": notes}).encode())
+                return
+
         if self.path.startswith("/api/snake/score"):
             parsed_snake = urlparse(self.path)
             qs_snake = parse_qs(parsed_snake.query)
@@ -3100,6 +3223,38 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_header("Content-Type", "application/json")
             self.end_headers()
             self.wfile.write(json.dumps({"ok": True}).encode())
+            return
+
+        if self.path == "/api/email_preference":
+            token = body.get("token", "").strip()
+            user_key, username = auth_get_user_by_token(token)
+            if not user_key or not username:
+                self.send_response(401)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps({"error": "Login required"}).encode())
+                return
+            
+            opt_in = bool(body.get("opt_in", False))
+            
+            with AUTH_LOCK:
+                users = AUTH_DB.get("users", {})
+                current = users.get(user_key)
+                if not isinstance(current, dict):
+                    self.send_response(401)
+                    self.send_header("Content-Type", "application/json")
+                    self.end_headers()
+                    self.wfile.write(json.dumps({"error": "Not authenticated"}).encode())
+                    return
+                updated = dict(current)
+                updated["patch_notes_subscription"] = opt_in
+                users[user_key] = updated
+            
+            save_auth_db()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({"ok": True, "subscribed": opt_in}).encode())
             return
 
         if self.path == "/api/seek_file":
@@ -3873,6 +4028,7 @@ if __name__ == "__main__":
     load_favorites()
     load_auth_db()
     load_snake_scores()
+    load_watch_time()
     # Re-sync global blunt count from per-user hits to fix any historical drift
     with AUTH_LOCK:
         _user_hit_total = sum(
@@ -3895,6 +4051,7 @@ if __name__ == "__main__":
         save_favorites()
         save_suggestions()
         save_auth_db()
+        save_watch_time()
         raise SystemExit(0)
 
     signal.signal(signal.SIGTERM, _shutdown_handler)
@@ -3906,6 +4063,7 @@ if __name__ == "__main__":
     atexit.register(save_favorites)
     atexit.register(save_suggestions)
     atexit.register(save_auth_db)
+    atexit.register(save_watch_time)
 
     def _autosave_loop(interval=120):
         """Periodically flush all persistent state to disk (guards against unexpected power loss)."""
