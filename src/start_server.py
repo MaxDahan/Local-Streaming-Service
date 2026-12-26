@@ -523,7 +523,8 @@ def load_watch_time():
             data = json.load(f)
         WATCH_TIME_DATA = {
             "global_watch_time_seconds": max(0, int(data.get("global_watch_time_seconds", 0) or 0)),
-            "per_user_watch_time": data.get("per_user_watch_time", {}) if isinstance(data.get("per_user_watch_time"), dict) else {}
+            "per_user_watch_time": data.get("per_user_watch_time", {}) if isinstance(data.get("per_user_watch_time"), dict) else {},
+            "backfilled": bool(data.get("backfilled")),
         }
     except (OSError, json.JSONDecodeError, TypeError, ValueError):
         WATCH_TIME_DATA = {"global_watch_time_seconds": 0, "per_user_watch_time": {}}
@@ -534,6 +535,76 @@ def save_watch_time():
         write_json_atomic(WATCH_TIME_PATH, WATCH_TIME_DATA)
     except OSError as e:
         print(f"⚠️ Failed to save watch time: {e}")
+
+
+def estimate_watched_seconds():
+    """Seconds each account has watched, judged from its saved place in every show."""
+    try:
+        with open(MEDIA_PROBE_PATH, "r", encoding="utf-8") as f:
+            probed = json.load(f)
+    except (OSError, json.JSONDecodeError):
+        probed = {}
+
+    def duration(path):
+        info = probed.get(path)
+        return (info[2] if info else get_media_duration_seconds(path)) or 0
+
+    with FOLDER_RESUME_LOCK:
+        checkpoints = dict(FOLDER_RESUME_MAP)
+
+    shows = {}
+    for key, value in checkpoints.items():
+        identity, _, folder_key = key.partition("::")
+        if not identity.startswith("user:"):
+            continue
+        show = os.path.basename(folder_key)
+        # Checkpoints from before a library move still point at the old folder
+        candidates = [os.path.join(BASE_DIR, folder_key)] + [os.path.join(root, show) for root in MEDIA_ROOTS]
+        folder = next((c for c in candidates if os.path.isdir(c)), None)
+        if not folder:
+            print(f"⚠️ Watch time backfill: no folder found for '{folder_key}'")
+            continue
+        files = sorted(
+            (os.path.join(root, name)
+             for root, _, names in os.walk(folder)
+             for name in names if name.lower().endswith((".mp4", ".mkv"))),
+            key=natural_sort_key,
+        )
+        saved = value if isinstance(value, dict) else {"index": value}
+        index = int(saved.get("index", 0) or 0)
+        seconds = sum(duration(path) for path in files[:index])
+        if index < len(files):
+            seconds += min(float(saved.get("seek_seconds", 0) or 0), duration(files[index]))
+        # The same show can be saved under both its old and new folder
+        show_key = (identity[len("user:"):], show)
+        shows[show_key] = max(shows.get(show_key, 0), seconds)
+
+    totals = {}
+    for (user_key, _), seconds in shows.items():
+        totals[user_key] = totals.get(user_key, 0) + seconds
+    return {user_key: int(seconds) for user_key, seconds in totals.items()}
+
+
+def backfill_watch_time():
+    """One-time credit for episodes watched before watch time was tracked."""
+    if WATCH_TIME_DATA.get("backfilled"):
+        return
+    estimates = estimate_watched_seconds()
+    with AUTH_LOCK:
+        users = AUTH_DB.get("users", {})
+        names = {key: str(users[key].get("username") or key) for key in estimates if key in users}
+    with WATCH_TIME_LOCK:
+        per_user = WATCH_TIME_DATA["per_user_watch_time"]
+        for user_key, username in names.items():
+            # Time already tracked is mostly these same episodes, so don't add the two
+            tracked = per_user.get(username, 0)
+            total = max(tracked, estimates[user_key])
+            per_user[username] = total
+            WATCH_TIME_DATA["global_watch_time_seconds"] += total - tracked
+            print(f"⏱️ Watch time backfill: {username} {tracked / 3600:.1f}h → {total / 3600:.1f}h")
+        WATCH_TIME_DATA["backfilled"] = True
+    save_watch_time()
+
 
 def get_watch_time_leaderboard(limit=5):
     entries = []
@@ -873,6 +944,43 @@ def get_recently_played(identity, limit=5):
                 entries.append({"folder_key": folder_key, "resume_index": idx, "last_played": last_played})
     entries.sort(key=lambda e: -e["last_played"])
     return entries[:max(1, int(limit or 5))]
+
+
+def move_user_data(old_key, old_name, new_key, new_name):
+    """Carry over everything stored under an account's name when it is renamed."""
+    with WATCH_TIME_LOCK:
+        per_user = WATCH_TIME_DATA["per_user_watch_time"]
+        if old_name in per_user:
+            per_user[new_name] = per_user.pop(old_name)
+    save_watch_time()
+
+    old_identity, new_identity = f"user:{old_key}", f"user:{new_key}"
+    old_prefix = make_resume_map_key("", old_identity)
+    with FOLDER_RESUME_LOCK:
+        for key in [k for k in FOLDER_RESUME_MAP if k.startswith(old_prefix)]:
+            folder_key = key[len(old_prefix):]
+            FOLDER_RESUME_MAP[make_resume_map_key(folder_key, new_identity)] = FOLDER_RESUME_MAP.pop(key)
+    save_folder_resume_map()
+
+    # Keep anything playing right now saving to the renamed account
+    for session in list(sessions.values()):
+        if session.get("resume_identity") == old_identity:
+            session["resume_identity"] = new_identity
+    for identity, folder_key in list(LAST_SHUFFLES):
+        if identity == old_identity:
+            LAST_SHUFFLES[(new_identity, folder_key)] = LAST_SHUFFLES.pop((identity, folder_key))
+
+    with FAVORITES_LOCK:
+        if old_key in FAVORITES_MAP:
+            FAVORITES_MAP[new_key] = FAVORITES_MAP.pop(old_key)
+    save_favorites()
+
+    with SUGGESTIONS_LOCK:
+        for suggestion in SUGGESTIONS_LIST:
+            for field in ("username", "resolved_by"):
+                if suggestion.get(field) == old_name:
+                    suggestion[field] = new_name
+    save_suggestions()
 
 
 def normalize_username(username):
@@ -3614,6 +3722,7 @@ class Handler(SimpleHTTPRequestHandler):
                     return
 
                 updated = dict(current)
+                old_username = str(current.get("username") or old_user_key)
                 updated["username"] = new_username
                 updated["last_rename_ts"] = now
                 users.pop(old_user_key, None)
@@ -3622,6 +3731,7 @@ class Handler(SimpleHTTPRequestHandler):
                     if isinstance(sess, dict) and str(sess.get("user_key") or "").lower() == old_user_key:
                         sess["user_key"] = new_user_key
             save_auth_db()
+            move_user_data(old_user_key, old_username, new_user_key, new_username)
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
@@ -4506,6 +4616,7 @@ if __name__ == "__main__":
     load_auth_db()
     load_snake_scores()
     load_watch_time()
+    backfill_watch_time()
     # Re-sync global blunt count from per-user hits to fix any historical drift
     with AUTH_LOCK:
         _user_hit_total = sum(

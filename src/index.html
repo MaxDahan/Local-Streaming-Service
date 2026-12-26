@@ -1223,15 +1223,6 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
   color:var(--accent-strong);
   white-space:nowrap;
 }
-/* Blaze filter layer — receives the CSS filter so body never gets one
-   (applying filter to body breaks position:fixed containment) */
-#blazeFilterLayer {
-  position:fixed;
-  inset:0;
-  pointer-events:none;
-  z-index:9997;
-  will-change:filter;
-}
 /* Blaze trippy screen overlay */
 #blazeOverlay {
   position:fixed;
@@ -1241,15 +1232,14 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
   opacity:0;
   transition:opacity 3s ease;
   background:radial-gradient(ellipse at 40% 50%, rgba(60,200,100,0.06) 0%, rgba(180,100,255,0.07) 55%, rgba(0,80,200,0.05) 100%);
-  mix-blend-mode:screen;
 }
 #blazeOverlay.active {
   opacity:1;
 }
 @keyframes bluntSmokePuff {
-  0%   { transform: translateX(-50%) translateY(0)   scale(0.3); opacity:0.72; filter:blur(4px); }
-  55%  { opacity:0.35; filter:blur(18px); }
-  100% { transform: translateX(-50%) translateY(-220px) scale(5); opacity:0; filter:blur(38px); }
+  0%   { transform: translateX(-50%) translateY(0)   scale(0.3); opacity:0.72; }
+  55%  { opacity:0.35; }
+  100% { transform: translateX(-50%) translateY(-220px) scale(5); opacity:0; }
 }
 /* Smoke puff clipping container — keeps fixed puffs from triggering body scroll */
 #bluntSmokeLayer {
@@ -1262,7 +1252,8 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
 .blunt-smoke-puff {
   position:absolute;
   border-radius:50%;
-  background:rgba(215,225,215,0.65);
+  /* soft edge from a gradient; animating filter:blur() on these is very slow */
+  background:radial-gradient(closest-side, rgba(215,225,215,0.65), rgba(215,225,215,0.4) 45%, rgba(215,225,215,0));
   pointer-events:none;
   z-index:9999;
   animation: bluntSmokePuff ease-out forwards;
@@ -3303,7 +3294,6 @@ window.coverLoader = (() => {
   <button id="contentBackBtn" style="display:none" title="Go back" onclick="navigateBack()">&#8592; Back</button>
   <div class="home-text" id="homeText">
     <h2>Welcome to MAXISTREAMS!</h2>
-    <p class="home-overview">Maxistreams is your private all-in-one streaming space for live channels and on-demand folders, built to feel fast, simple, and personal. For the full experience, create an account and log in to unlock cookie clicking, live chat, chronological checkpoints, and theme sync between sessions and devices.</p>
     <div class="home-live-card">
       <h3>Online Users</h3>
       <div class="home-live-users" id="homeCurrentUsersList" aria-live="polite">
@@ -3311,14 +3301,16 @@ window.coverLoader = (() => {
       </div>
     </div>
     <div class="home-live-card">
-      <h3>📊 Watch Time Leaders</h3>
+      <h3 class="home-card-title">📊 Watch Time Leaders
+        <button type="button" class="browse-section-hide-btn" onclick="toggleHomeCard('watchTimeLeaderboardList', WATCH_TIME_COLLAPSED_KEY)" aria-controls="watchTimeLeaderboardList" aria-expanded="true">Hide</button>
+      </h3>
       <div id="watchTimeLeaderboardList" class="watch-time-leaderboard-list">
         <p class="home-live-users-empty">Loading...</p>
       </div>
     </div>
     <div class="home-live-card" id="libraryStatsCard" style="display:none;">
       <h3 class="home-card-title">📚 Library Stats
-        <button type="button" class="browse-section-hide-btn" id="libraryStatsToggle" onclick="toggleLibraryStats()" aria-controls="libraryStatsBody" aria-expanded="true">Hide</button>
+        <button type="button" class="browse-section-hide-btn" onclick="toggleHomeCard('libraryStatsBody', LIBRARY_STATS_COLLAPSED_KEY)" aria-controls="libraryStatsBody" aria-expanded="true">Hide</button>
       </h3>
       <div id="libraryStatsBody">
         <div id="libraryStats" class="library-stats"></div>
@@ -3527,15 +3519,6 @@ window.coverLoader = (() => {
   </div>
 </div>
 
-<svg id="blazeSvgDefs" width="0" height="0" style="position:absolute;top:-9999px;left:-9999px;overflow:hidden;" aria-hidden="true">
-  <defs>
-    <filter id="blaze-wave-filter" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGBLinear">
-      <feTurbulence id="blaze-turbulence" type="fractalNoise" baseFrequency="0.006 0.009" numOctaves="3" seed="5" result="noise"/>
-      <feDisplacementMap id="blaze-displace" in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G"/>
-    </filter>
-  </defs>
-</svg>
-<div id="blazeFilterLayer"></div>
 <div id="bluntSmokeLayer"></div>
 <div id="fourTwentyBanner" aria-live="polite">
   <div class="four-twenty-time">🌿 4:20 🌿</div>
@@ -3824,14 +3807,12 @@ const bluntLeaderboardList = document.getElementById("bluntLeaderboardList");
 const bluntAuthHint = document.getElementById("bluntAuthHint");
 const bluntHideBtn = document.getElementById("bluntHideBtn");
 const blazeOverlay = document.getElementById("blazeOverlay");
-const blazeFilterLayer = document.getElementById("blazeFilterLayer");
 
 let cookieCountValue = 0;
 let cookiePollTimer = null;
 let bluntCountValue = 0;
 let bluntPollTimer = null;
 let bluntCooldown = false;
-let blazeRafId = null;
 
 function renderCookieLeaderboard(entries){
   if(!cookieLeaderboardList) return;
@@ -4025,9 +4006,9 @@ function spawnBluntSmoke(){
   const cx = rect ? rect.left + rect.width / 2 : W / 2;
   const cy = rect ? rect.top : H;
   // Spawn waves of puffs over 3 seconds to blanket the screen
-  const totalPuffs = 55;
+  const totalPuffs = 35;
   for(let i = 0; i < totalPuffs; i++){
-    const delay = i * 0.055 + Math.random() * 0.12;
+    const delay = i * 0.086 + Math.random() * 0.12;
     const duration = 2.8 + Math.random() * 2.2;
     // Spread origin across the whole bottom area, not just button
     const ox = cx + (Math.random() - 0.5) * W * 0.9;
@@ -4047,56 +4028,36 @@ function spawnBluntSmoke(){
 }
 
 function startBlazeEffect(){
-  const feDisplace = document.getElementById("blaze-displace");
   if(blazeOverlay) blazeOverlay.classList.add("active");
-  // Apply the SVG displacement + color filter to the whole screen.
-  // In fullscreen, target mediaStage; otherwise target document.body so the
-  // effect covers the entire page. We capture the target now so cleanup
-  // always resets the same element even if fullscreen state changes.
-  const isFS = !!(document.fullscreenElement || document.webkitFullscreenElement);
-  const filterTarget = isFS ? mediaStage : document.body;
+  // Tint just the video while one is showing, since filtering the whole page
+  // on every video frame is slow. With nothing playing, tint the page.
+  const filterTarget = video.offsetParent ? video : document.body;
 
-  // Woozy intensity ramps up from 0 over 2s, stays, then fades out over 2s
-  const fadeInDur = 2.0;
-  const holdDur   = 6.0;
-  const fadeOutDur = 2.0;
-  const totalDur = fadeInDur + holdDur + fadeOutDur; // 10s
-  const t0 = performance.now();
+  const totalDur = 10;
 
-  function animateBlaze(now){
-    if(!bluntCooldown) return;
-    const t = (now - t0) * 0.001;
-
-    // Envelope: 0→1 over fadeIn, hold at 1, then 1→0 over fadeOut
-    let env;
-    if(t < fadeInDur){
-      env = t / fadeInDur;
-    } else if(t < fadeInDur + holdDur){
-      env = 1;
-    } else {
-      env = Math.max(0, 1 - (t - fadeInDur - holdDur) / fadeOutDur);
-    }
-    // Smooth the envelope with an ease curve
-    const e = env * env * (3 - 2 * env);
-
-    const sc = e * (7 + 5 * Math.sin(t * 0.18 + 0.5));
-    if(feDisplace) feDisplace.setAttribute("scale", sc.toFixed(3));
-
-    const hue = e * (20 + 20 * Math.sin(t * 0.07));
-    const sat = 1 + e * (0.45 + 0.25 * Math.sin(t * 0.11 + 1.0));
-    const con = 1 + e * (0.04 + 0.06 * Math.sin(t * 0.08 + 2.1));
-    filterTarget.style.filter = `url(#blaze-wave-filter) hue-rotate(${hue.toFixed(2)}deg) saturate(${sat.toFixed(3)}) contrast(${con.toFixed(3)})`;
-
-    blazeRafId = requestAnimationFrame(animateBlaze);
-  }
-  if(blazeRafId) cancelAnimationFrame(blazeRafId);
-  blazeRafId = requestAnimationFrame(animateBlaze);
+  // Keep these as declarative filter/transform animations: SVG filters or
+  // per-frame style updates over large areas make the browser crawl.
+  const timing = { duration: totalDur * 1000, easing: "ease-in-out" };
+  const calm = "hue-rotate(0deg) saturate(1) contrast(1)";
+  filterTarget.animate([
+    { filter: calm, offset: 0 },
+    { filter: "hue-rotate(25deg) saturate(1.6) contrast(1.06)", offset: 0.2 },
+    { filter: "hue-rotate(40deg) saturate(1.3) contrast(1.02)", offset: 0.5 },
+    { filter: "hue-rotate(20deg) saturate(1.65) contrast(1.08)", offset: 0.8 },
+    { filter: calm, offset: 1 }
+  ], timing);
+  // Stretch only: rotating or skewing a playing video is slower to draw.
+  video.animate([
+    { transform: "scale(1)", offset: 0 },
+    { transform: "scale(1.05, 1.02)", offset: 0.2 },
+    { transform: "scale(1.02, 1.06)", offset: 0.4 },
+    { transform: "scale(1.06, 1.025)", offset: 0.6 },
+    { transform: "scale(1.02, 1.05)", offset: 0.8 },
+    { transform: "scale(1)", offset: 1 }
+  ], timing);
 
   setTimeout(() => {
     if(blazeOverlay) blazeOverlay.classList.remove("active");
-    filterTarget.style.filter = "";
-    if(feDisplace) feDisplace.setAttribute("scale", "0");
-    if(blazeRafId){ cancelAnimationFrame(blazeRafId); blazeRafId = null; }
   }, totalDur * 1000);
   setTimeout(() => {
     bluntCooldown = false;
@@ -5249,14 +5210,32 @@ function fetchFavorites(){
 /* ── Watch Time ───────────────────────────────────────── */
 const WATCH_TIME_REPORT_SECONDS = 15;
 
-// Credit time only while something is actually playing (channels included)
-setInterval(() => {
-  if(!authToken || video.paused || video.readyState < 3) return;
-  fetch(`/api/watch_time/add?seconds=${WATCH_TIME_REPORT_SECONDS}&token=${encodeURIComponent(authToken)}`, {
+let unreportedWatchSeconds = 0;
+let lastWatchTick = 0;
+
+function reportWatchTime(){
+  const seconds = Math.floor(unreportedWatchSeconds);
+  if(!authToken || seconds < 1) return;
+  unreportedWatchSeconds -= seconds;
+  fetch(`/api/watch_time/add?seconds=${seconds}&token=${encodeURIComponent(authToken)}`, {
     method: "POST",
     keepalive: true
   }).catch(() => {});
-}, WATCH_TIME_REPORT_SECONDS * 1000);
+}
+
+// Count only time spent actually playing (channels included), so skipped parts
+// add nothing. timeupdate fires several times a second during playback, so a
+// longer gap means it was paused or buffering.
+video.addEventListener("timeupdate", () => {
+  const now = performance.now();
+  const gap = (now - lastWatchTick) / 1000;
+  lastWatchTick = now;
+  if(!authToken || video.paused || video.seeking || gap > 1) return;
+  unreportedWatchSeconds += gap;
+  if(unreportedWatchSeconds >= WATCH_TIME_REPORT_SECONDS) reportWatchTime();
+});
+video.addEventListener("pause", reportWatchTime);
+window.addEventListener("pagehide", reportWatchTime);
 
 function fetchLibraryStats() {
   const card = document.getElementById("libraryStatsCard");
@@ -5297,7 +5276,7 @@ function fetchLibraryStats() {
       document.getElementById("libraryStatsNote").textContent = stats.probed < stats.files
         ? `Bitrate and language scan: ${stats.probed.toLocaleString()} of ${stats.files.toLocaleString()} files so far.`
         : "";
-      setLibraryStatsCollapsed(localStorage.getItem(LIBRARY_STATS_COLLAPSED_KEY) === "1");
+      setHomeCardCollapsed("libraryStatsBody", localStorage.getItem(LIBRARY_STATS_COLLAPSED_KEY) === "1");
       card.style.display = "";
     })
     .catch(() => {});
@@ -5305,24 +5284,27 @@ function fetchLibraryStats() {
 
 const LIBRARY_STATS_COLLAPSED_KEY = "maxistreams.home.libraryStatsCollapsed";
 
-function setLibraryStatsCollapsed(collapsed){
-  const body = document.getElementById("libraryStatsBody");
-  const button = document.getElementById("libraryStatsToggle");
+const WATCH_TIME_COLLAPSED_KEY = "maxistreams.home.watchTimeCollapsed";
+
+function setHomeCardCollapsed(bodyId, collapsed){
+  const body = document.getElementById(bodyId);
+  const button = document.querySelector(`[aria-controls="${bodyId}"]`);
   if(!body || !button) return;
   body.style.display = collapsed ? "none" : "";
   button.textContent = collapsed ? "Show" : "Hide";
   button.setAttribute("aria-expanded", String(!collapsed));
 }
 
-function toggleLibraryStats(){
-  const collapsed = document.getElementById("libraryStatsBody").style.display !== "none";
-  localStorage.setItem(LIBRARY_STATS_COLLAPSED_KEY, collapsed ? "1" : "0");
-  setLibraryStatsCollapsed(collapsed);
+function toggleHomeCard(bodyId, storageKey){
+  const collapsed = document.getElementById(bodyId).style.display !== "none";
+  localStorage.setItem(storageKey, collapsed ? "1" : "0");
+  setHomeCardCollapsed(bodyId, collapsed);
 }
 
 function fetchWatchTimeLeaderboard() {
   const list_ = document.getElementById("watchTimeLeaderboardList");
   if(!list_) return;
+  setHomeCardCollapsed(list_.id, localStorage.getItem(WATCH_TIME_COLLAPSED_KEY) === "1");
   fetch("/api/watch_time/leaderboard")
     .then(r => r.ok ? r.json() : Promise.reject())
     .then(data => {

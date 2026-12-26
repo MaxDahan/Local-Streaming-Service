@@ -9,7 +9,7 @@
 - **Patch notes by email** — Opt in from your account menu
 - **Season buttons and breadcrumbs** on show pages
 - **Browse views** — Switch between posters, squares and a text list
-- **Hide or show library stats** on the home page
+- **Hide or show** the watch time leaderboard and library stats on the home page
 - **Fullscreen chat pop-ups**, picture-in-picture, and series info under the player
 - **New channels** — French Classics, French and Holiday movies, Hip Hop / French / Pop, Rock & Electro / Concerts music videos
 
@@ -19,6 +19,9 @@
 - Back returns to the same shuffle, at the same spot
 - Cover art shows whole posters and loads from the top down
 - Seinfeld, Tulsa King and more added to channels
+- Hitting the blunt no longer grinds your browser to a halt
+- Watch time now counts only what you actually play, and includes where you're up to in each show
+- Renaming your account now keeps your watch time, show progress, favorites and suggestions
 
 ---
 
