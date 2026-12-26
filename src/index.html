@@ -3031,6 +3031,19 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
 .content[data-card-view="square"] .browse-card-cover,
 .content[data-card-view="square"] .browse-card-skeleton { aspect-ratio:1; }
 .content[data-card-view="square"] .browse-card-cover img { object-fit:cover; object-position:50% 25%; }
+/* Titles sit on top of the image so the whole card stays square */
+.content[data-card-view="square"] .browse-cards:not(.episode-rows) .browse-card { position:relative; }
+.content[data-card-view="square"] .browse-cards:not(.episode-rows) .browse-card-body {
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  padding:22px 8px 7px;
+  background:linear-gradient(transparent, rgba(0,0,0,0.88) 55%);
+  text-shadow:0 1px 3px rgba(0,0,0,0.9);
+}
+.content[data-card-view="square"] .browse-cards:not(.episode-rows) .browse-card-name,
+.content[data-card-view="square"] .browse-cards:not(.episode-rows) .browse-card-sub { color:#fff; }
 .content[data-card-view="text"] .browse-cards { grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:8px; }
 .content[data-card-view="text"] .browse-card { flex-direction:row; align-items:center; }
 .content[data-card-view="text"] .browse-card:hover { transform:none; }
