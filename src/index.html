@@ -2051,12 +2051,10 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
   white-space:nowrap;
   pointer-events:none;
 }
-  cursor:default;
-}
 /* ── 2048 Minigame ───────────────────────────────────── */
 .game2048-dock {
   position:fixed;
-  right:338px;
+  right:356px;
   bottom:18px;
   z-index:50;
   display:flex;
@@ -2203,6 +2201,7 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
   width:100%;
   max-width:400px;
   gap:12px;
+  padding-right:32px;
 }
 .game2048-title {
   font-size:20px;
@@ -2223,78 +2222,63 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
   padding:4px 8px;
 }
 .game2048-board {
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:12px;
-  background:linear-gradient(135deg, var(--bg-input) 0%, color-mix(in srgb, var(--bg-input) 85%, #000 15%) 100%);
+  --gap:10px;
+  position:relative;
+  background:color-mix(in srgb, var(--bg-input) 80%, #000 20%);
   border-radius:12px;
-  padding:12px;
-  width:min(360px, 90vw);
+  width:min(360px, 80vw);
   aspect-ratio:1;
-  box-shadow:0 8px 24px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1);
-  border:1px solid rgba(255,255,255,0.08);
+  flex-shrink:0;
+  touch-action:none;
+  box-shadow:0 8px 24px rgba(0,0,0,0.3);
 }
+.game2048-cell,
 .game2048-tile {
+  position:absolute;
+  left:var(--gap);
+  top:var(--gap);
+  width:calc((100% - 5 * var(--gap)) / 4);
+  height:calc((100% - 5 * var(--gap)) / 4);
+  transform:translate(calc(var(--c) * (100% + var(--gap))), calc(var(--r) * (100% + var(--gap))));
+}
+.game2048-cell {
+  border-radius:8px;
+  background:rgba(255,255,255,0.09);
+}
+.game2048-tile { transition:transform 120ms ease-in-out; }
+.game2048-face {
+  width:100%;
+  height:100%;
   display:flex;
   align-items:center;
   justify-content:center;
   border-radius:8px;
-  font-weight:700;
-  font-size:clamp(16px,5vw,32px);
-  min-height:60px;
-  background:#cdc1b4;
-  color:#776e65;
-  position:relative;
-  overflow:hidden;
+  font-weight:800;
+  font-size:clamp(20px,7vw,34px);
+  color:#fff;
+  text-shadow:0 1px 3px rgba(0,0,0,0.3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.35), 0 2px 6px rgba(0,0,0,0.25);
 }
-
-.game2048-tile::before {
-  content:"";
-  position:absolute;
-  inset:0;
-  background:linear-gradient(135deg, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0) 50%);
-  pointer-events:none;
-  border-radius:8px;
+.game2048-face.spawned { animation:game2048-spawn 160ms ease-out 110ms backwards; }
+.game2048-face.merged { animation:game2048-pop 180ms ease-out 110ms backwards; }
+.game2048-face.fading { animation:game2048-vanish 1ms linear 120ms forwards; }
+@keyframes game2048-spawn { from { transform:scale(0); opacity:0; } }
+@keyframes game2048-pop {
+  0% { transform:scale(0.6); opacity:0; }
+  60% { transform:scale(1.18); opacity:1; }
 }
-
-@keyframes tile-spawn {
-  0% { transform:scale(0.8); opacity:0; }
-  100% { transform:scale(1); opacity:1; }
-}
-
-@keyframes tile-merge {
-  0% { transform:scale(1); }
-  50% { transform:scale(1.1); }
-  100% { transform:scale(1); }
-}
-
-@keyframes tile-move {
-  0% { transform:translateX(0) translateY(0); }
-  100% { transform:translateX(0) translateY(0); }
-}
-
-.game2048-tile {
-  animation:tile-spawn 150ms ease-out;
-  transition:all 120ms cubic-bezier(0.17,0.67,0.83,0.67);
-}
-
-.game2048-tile.merged {
-  animation:tile-merge 200ms ease-out;
-}
-
-.game2048-tile.empty { background:#bbada0; color:transparent; }
-.game2048-tile[data-value="2"] { background:linear-gradient(135deg, #eee4da 0%, #ede0c8 100%); color:#776e65; }
-.game2048-tile[data-value="4"] { background:linear-gradient(135deg, #ede0c8 0%, #f2b179 100%); color:#776e65; }
-.game2048-tile[data-value="8"] { background:linear-gradient(135deg, #f2b179 0%, #f59563 100%); color:#f9f6f2; }
-.game2048-tile[data-value="16"] { background:linear-gradient(135deg, #f59563 0%, #f67c5f 100%); color:#f9f6f2; }
-.game2048-tile[data-value="32"] { background:linear-gradient(135deg, #f67c5f 0%, #f65e3b 100%); color:#f9f6f2; }
-.game2048-tile[data-value="64"] { background:linear-gradient(135deg, #f65e3b 0%, #e64c2e 100%); color:#f9f6f2; }
-.game2048-tile[data-value="128"] { background:linear-gradient(135deg, #edcf72 0%, #edcc61 100%); color:#095f6b; font-size:clamp(14px,4vw,24px); }
-.game2048-tile[data-value="256"] { background:linear-gradient(135deg, #edcc61 0%, #edc850 100%); color:#095f6b; font-size:clamp(14px,4vw,24px); }
-.game2048-tile[data-value="512"] { background:linear-gradient(135deg, #edc850 0%, #edc53f 100%); color:#095f6b; font-size:clamp(14px,4vw,24px); }
-.game2048-tile[data-value="1024"] { background:linear-gradient(135deg, #edc53f 0%, #3c92dc 100%); color:#f9f6f2; font-size:clamp(12px,3vw,20px); font-weight:800; text-shadow:0 2px 4px rgba(0,0,0,0.3); }
-.game2048-tile[data-value="2048"] { background:linear-gradient(135deg, #3c92dc 0%, #2d6bb1 100%); color:#ffd700; font-size:clamp(12px,3vw,20px); font-weight:800; text-shadow:0 2px 4px rgba(0,0,0,0.5); }
-.game2048-tile[data-value] { background:linear-gradient(135deg, #3c3c2f 0%, #2d2d24 100%); color:#ffd700; text-shadow:0 2px 4px rgba(0,0,0,0.8); }
+@keyframes game2048-vanish { to { opacity:0; } }
+.game2048-tile[data-value="2"] .game2048-face { background:#f4ead9; color:#5c5248; text-shadow:none; }
+.game2048-tile[data-value="4"] .game2048-face { background:#ffd966; color:#5c4a12; text-shadow:none; }
+.game2048-tile[data-value="8"] .game2048-face { background:#ff9f43; }
+.game2048-tile[data-value="16"] .game2048-face { background:#f4623a; }
+.game2048-tile[data-value="32"] .game2048-face { background:#e5366f; }
+.game2048-tile[data-value="64"] .game2048-face { background:#b5179e; }
+.game2048-tile[data-value="128"] .game2048-face { background:#7b3ff2; font-size:clamp(18px,6vw,29px); }
+.game2048-tile[data-value="256"] .game2048-face { background:#4361ee; font-size:clamp(18px,6vw,29px); }
+.game2048-tile[data-value="512"] .game2048-face { background:#0a93c4; font-size:clamp(18px,6vw,29px); }
+.game2048-tile[data-value="1024"] .game2048-face { background:#0ca678; font-size:clamp(15px,5vw,24px); }
+.game2048-tile[data-value="2048"] .game2048-face { background:linear-gradient(135deg, #ffe259, #ffa751); color:#4a2c00; text-shadow:none; font-size:clamp(15px,5vw,24px); box-shadow:0 0 18px #ffd54a; }
 .game2048-controls {
   display:flex;
   gap:12px;
@@ -2331,13 +2315,10 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
   font-size:18px;
   font-weight:700;
   z-index:3;
+  pointer-events:none;
 }
 .game2048-hint {
-  position:absolute;
-  bottom:16px;
-  left:50%;
-  transform:translateX(-50%);
-  color:rgba(255,255,255,0.4);
+  color:var(--text-muted);
   font-size:11px;
   pointer-events:none;
 }
@@ -3213,16 +3194,12 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
   .cookie-dock { right:140px; bottom:12px; }
   .blunt-dock { right:204px; bottom:12px; }
   .snake-dock { right:268px; bottom:12px; }
-  .game2048-dock { right:332px; bottom:12px; }
+  .game2048-dock { right:350px; bottom:12px; }
 }
 
-@media (max-width: 600px) {
-  .theme-dock { right:12px; bottom:12px; }
-  .user-dock { right:12px; bottom:76px; }
-  .cookie-dock { right:12px; bottom:140px; }
-  .blunt-dock { right:12px; bottom:204px; }
-  .snake-dock { right:12px; bottom:268px; }
-  .game2048-dock { right:12px; bottom:332px; }
+@media (max-width: 480px) {
+  /* No room left in the row on phones */
+  .game2048-dock { right:12px; bottom:104px; }
 }
 
 /* ── Theme-aware scrollbars ── */
@@ -4622,21 +4599,58 @@ function add2048Tile(){
   if(empty.length){
     const [i, j] = empty[Math.floor(Math.random() * empty.length)];
     game2048Grid[i][j] = Math.random() < 0.9 ? 2 : 4;
+    return [i, j];
   }
+  return null;
 }
 
-function update2048Display(){
+function place2048Element(el, row, col){
+  el.style.setProperty("--r", row);
+  el.style.setProperty("--c", col);
+}
+
+function create2048Tile(value, row, col, effect){
+  const tile = document.createElement("div");
+  tile.className = "game2048-tile";
+  tile.dataset.value = value;
+  place2048Element(tile, row, col);
+  const face = document.createElement("div");
+  face.className = `game2048-face ${effect}`;
+  face.textContent = value;
+  tile.appendChild(face);
+  game2048Board.appendChild(tile);
+  return tile;
+}
+
+function update2048Display(slides = null, spawned = null){
   if(!game2048Board) return;
   game2048Board.innerHTML = "";
+  for(let i = 0; i < 16; i++){
+    const cell = document.createElement("div");
+    cell.className = "game2048-cell";
+    place2048Element(cell, Math.floor(i / 4), i % 4);
+    game2048Board.appendChild(cell);
+  }
+  const moving = [];
+  const mergedAt = new Set();
+  (slides || []).forEach(({from, to, value, merged}) => {
+    moving.push([create2048Tile(value, from[0], from[1], merged ? "fading" : ""), to]);
+    if(merged) mergedAt.add(to.join());
+  });
   for(let i = 0; i < 4; i++){
     for(let j = 0; j < 4; j++){
       const val = game2048Grid[i][j];
-      const tile = document.createElement("div");
-      tile.className = val === 0 ? "game2048-tile empty" : "game2048-tile";
-      tile.setAttribute("data-value", val);
-      if(val > 0) tile.textContent = val;
-      game2048Board.appendChild(tile);
+      if(!val) continue;
+      const isNew = spawned && spawned[0] === i && spawned[1] === j;
+      const isMerged = mergedAt.has(`${i},${j}`);
+      // A sliding tile already represents every other cell
+      if(slides && !isNew && !isMerged) continue;
+      create2048Tile(val, i, j, isMerged ? "merged" : isNew ? "spawned" : "");
     }
+  }
+  if(moving.length){
+    void game2048Board.offsetWidth; // commit start positions so the transition runs
+    moving.forEach(([tile, [row, col]]) => place2048Element(tile, row, col));
   }
   if(game2048ScoreDisplay) game2048ScoreDisplay.textContent = game2048Score2048;
   if(game2048BestDisplay) game2048BestDisplay.textContent = Math.max(game2048Score2048, game2048UserBest);
@@ -4644,86 +4658,41 @@ function update2048Display(){
 
 function move2048(direction){
   if(!game2048Active) return false;
-  game2048History.push(JSON.parse(JSON.stringify(game2048Grid)));
-  let moved = false;
-  let g = JSON.parse(JSON.stringify(game2048Grid));
-  
-  if(direction === "up" || direction === "ArrowUp"){
-    for(let j = 0; j < 4; j++){
-      let col = [g[0][j], g[1][j], g[2][j], g[3][j]].filter(v => v);
-      let merged = [];
-      for(let i = 0; i < col.length; i++){
-        if(i < col.length - 1 && col[i] === col[i + 1]){
-          merged.push(col[i] * 2);
-          game2048Score2048 += col[i] * 2;
-          i++;
-        } else {
-          merged.push(col[i]);
-        }
+  const vertical = direction === "ArrowUp" || direction === "ArrowDown";
+  const reverse = direction === "ArrowRight" || direction === "ArrowDown";
+  const next = Array.from({length:4}, () => Array(4).fill(0));
+  const slides = [];
+  let gained = 0;
+  for(let line = 0; line < 4; line++){
+    // Cells of this row/column, ordered from the edge the tiles slide toward
+    const cells = [0, 1, 2, 3].map(k => {
+      const p = reverse ? 3 - k : k;
+      return vertical ? [p, line] : [line, p];
+    });
+    const filled = cells.filter(([r, c]) => game2048Grid[r][c]);
+    for(let i = 0, slot = 0; i < filled.length; i++, slot++){
+      const from = filled[i];
+      const value = game2048Grid[from[0]][from[1]];
+      const to = cells[slot];
+      const other = filled[i + 1];
+      const merged = Boolean(other) && game2048Grid[other[0]][other[1]] === value;
+      next[to[0]][to[1]] = merged ? value * 2 : value;
+      slides.push({from, to, value, merged});
+      if(merged){
+        slides.push({from:other, to, value, merged});
+        gained += value * 2;
+        i++;
       }
-      while(merged.length < 4) merged.push(0);
-      for(let i = 0; i < 4; i++) g[i][j] = merged[i];
-    }
-  } else if(direction === "down" || direction === "ArrowDown"){
-    for(let j = 0; j < 4; j++){
-      let col = [g[3][j], g[2][j], g[1][j], g[0][j]].filter(v => v);
-      let merged = [];
-      for(let i = 0; i < col.length; i++){
-        if(i < col.length - 1 && col[i] === col[i + 1]){
-          merged.push(col[i] * 2);
-          game2048Score2048 += col[i] * 2;
-          i++;
-        } else {
-          merged.push(col[i]);
-        }
-      }
-      while(merged.length < 4) merged.push(0);
-      for(let i = 0; i < 4; i++) g[3-i][j] = merged[i];
-    }
-  } else if(direction === "left" || direction === "ArrowLeft"){
-    for(let i = 0; i < 4; i++){
-      let row = g[i].filter(v => v);
-      let merged = [];
-      for(let j = 0; j < row.length; j++){
-        if(j < row.length - 1 && row[j] === row[j + 1]){
-          merged.push(row[j] * 2);
-          game2048Score2048 += row[j] * 2;
-          j++;
-        } else {
-          merged.push(row[j]);
-        }
-      }
-      while(merged.length < 4) merged.push(0);
-      g[i] = merged;
-    }
-  } else if(direction === "right" || direction === "ArrowRight"){
-    for(let i = 0; i < 4; i++){
-      let row = g[i].filter(v => v);
-      let merged = [];
-      for(let j = 0; j < row.length; j++){
-        if(j < row.length - 1 && row[j] === row[j + 1]){
-          merged.push(row[j] * 2);
-          game2048Score2048 += row[j] * 2;
-          j++;
-        } else {
-          merged.push(row[j]);
-        }
-      }
-      while(merged.length < 4) merged.push(0);
-      g[i] = [...Array(4 - merged.length).fill(0), ...merged];
     }
   }
-  
-  moved = JSON.stringify(g) !== JSON.stringify(game2048Grid);
-  if(moved){
-    game2048Grid = g;
-    add2048Tile();
-    update2048Display();
-    check2048GameState();
-  } else {
-    game2048History.pop();
-  }
-  return moved;
+  if(JSON.stringify(next) === JSON.stringify(game2048Grid)) return false;
+  game2048History.push({grid:game2048Grid, score:game2048Score2048});
+  game2048Grid = next;
+  game2048Score2048 += gained;
+  const spawned = add2048Tile();
+  update2048Display(slides, spawned);
+  check2048GameState();
+  return true;
 }
 
 function check2048GameState(){
@@ -4760,8 +4729,12 @@ function show2048Message(msg){
 }
 
 function undo2048(){
-  if(game2048History.length === 0) return;
-  game2048Grid = game2048History.pop();
+  const last = game2048History.pop();
+  if(!last) return;
+  game2048Grid = last.grid;
+  game2048Score2048 = last.score;
+  game2048Active = true;
+  if(game2048Message) game2048Message.style.display = "none";
   update2048Display();
 }
 
@@ -4797,6 +4770,10 @@ function close2048Game(){
   game2048Overlay.classList.remove("active");
   if(game2048Message) game2048Message.style.display = "none";
   game2048Active = false;
+  save2048Score();
+}
+
+function save2048Score(){
   if(authToken && authUsername && game2048Score2048 > 0){
     fetch(`/api/2048/score?token=${encodeURIComponent(authToken)}&score=${game2048Score2048}`, {method:"POST"})
       .then(r => r.ok ? r.json() : null)
@@ -4816,10 +4793,24 @@ function init2048Game(){
     if(game2048CloseBtn) game2048CloseBtn.addEventListener("click", close2048Game);
     if(game2048NewBtn) game2048NewBtn.addEventListener("click", () => { 
       if(game2048Message) game2048Message.style.display = "none"; 
+      save2048Score();
       init2048Grid(); 
-      update2048Display(); 
     });
     if(game2048UndoBtn) game2048UndoBtn.addEventListener("click", undo2048);
+    if(game2048Board){
+      let startX = 0, startY = 0;
+      game2048Board.addEventListener("touchstart", e => {
+        startX = e.changedTouches[0].clientX;
+        startY = e.changedTouches[0].clientY;
+      }, {passive:true});
+      game2048Board.addEventListener("touchend", e => {
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if(Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+        if(Math.abs(dx) > Math.abs(dy)) move2048(dx > 0 ? "ArrowRight" : "ArrowLeft");
+        else move2048(dy > 0 ? "ArrowDown" : "ArrowUp");
+      }, {passive:true});
+    }
     initDockHideBtn(game2048Btn, game2048HideBtn, "maxistreams.dock.2048.collapsed");
     document.addEventListener("keydown", handle2048Key);
     sync2048AuthState();
