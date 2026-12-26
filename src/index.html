@@ -6571,8 +6571,10 @@ document.getElementById("patchMailSaveBtn").addEventListener("click", () => {
     subscribed,
     email: document.getElementById("patchMailInput").value.trim(),
   }).then(({ ok, data }) => {
-    status.textContent = ok ? (subscribed ? "Saved. You're on the list." : "Saved. No patch note emails.")
-      : (data.error || "Could not save");
+    status.textContent = !ok ? (data.error || "Could not save")
+      : subscribed ? "Saved. You're on the list."
+      : data.email ? "Saved. Please tick the box to receive patch note emails."
+      : "Saved. No patch note emails.";
     status.style.display = "";
   });
 });
