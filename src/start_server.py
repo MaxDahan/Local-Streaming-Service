@@ -1070,6 +1070,9 @@ def auth_is_user_admin(user_info):
 PATCHNOTES_PATH = os.path.join(BASE_DIR, "src", "PATCHNOTES.md")
 # Gitignored: holds the mail account password (see smtp.example.json)
 SMTP_CONFIG_PATH = os.path.join(BASE_DIR, "src", "configurations", "smtp.json")
+PATCHNOTES_SENT_PATH = os.path.join(BASE_DIR, "output", "patch_notes_sent.json")
+PATCHNOTES_SENT_LOCK = Lock()
+SEND_MARKER_RE = re.compile(r"(?m)^[ \t]*<!--\s*send\s*-->[ \t\r]*(?:\n|$)")
 EMAIL_RE = re.compile(r"[^@\s,;<>\"]+@[^@\s,;<>\"]+\.[^@\s,;<>\"]+")
 
 
@@ -1087,9 +1090,62 @@ def load_patch_note_versions():
         versions.append({
             "version": version.strip(),
             "title": title.strip(),
-            "markdown": f"## {heading}\n{body}".rstrip().rstrip("-"),
+            "send": bool(SEND_MARKER_RE.search(body)),
+            "markdown": f"## {heading}\n{SEND_MARKER_RE.sub('', body)}".rstrip().rstrip("-"),
         })
     return versions
+
+
+def load_sent_patch_notes():
+    """Versions already emailed. A damaged file raises, so nothing gets re-sent."""
+    try:
+        with open(PATCHNOTES_SENT_PATH, "r", encoding="utf-8") as f:
+            return dict(json.load(f))
+    except FileNotFoundError:
+        return {}
+
+
+def set_patch_notes_sent(names, sent):
+    with PATCHNOTES_SENT_LOCK:
+        record = load_sent_patch_notes()
+        for name in names:
+            if sent:
+                record[name] = int(time.time())
+            else:
+                record.pop(name, None)
+        write_json_atomic(PATCHNOTES_SENT_PATH, record)
+
+
+def send_marked_patch_notes():
+    """Email every version marked <!-- send --> that has not gone out yet."""
+    already = load_sent_patch_notes()
+    pending = [v for v in load_patch_note_versions() if v["send"] and v["version"] not in already]
+    config = load_smtp_config()
+    if not pending or not config:
+        return
+    names = [v["version"] for v in pending]
+    # Recorded first: if that can't be saved, nothing is sent (it would repeat every minute)
+    set_patch_notes_sent(names, True)
+    recipients = patch_note_subscribers()
+    if not recipients:
+        return
+    try:
+        count = send_patch_notes_email(config, recipients, pending)
+    except Exception:
+        set_patch_notes_sent(names, False)
+        raise
+    print(f"📬 Emailed patch notes {', '.join(names)} to {count} of {len(recipients)} subscriber(s)")
+
+
+def patch_notes_mailer():
+    while True:
+        delay = 60
+        try:
+            send_marked_patch_notes()
+        except Exception as e:
+            print(f"⚠️ Patch notes email failed, retrying in 15 minutes: {e}")
+            delay = 15 * 60
+        time.sleep(delay)
 
 
 def load_smtp_config():
@@ -2255,7 +2311,7 @@ class Handler(SimpleHTTPRequestHandler):
             if os.path.exists(patchnotes_path):
                 try:
                     with open(patchnotes_path, "r", encoding="utf-8") as f:
-                        markdown_content = f.read()
+                        markdown_content = SEND_MARKER_RE.sub("", f.read())
                     html_content = markdown_to_html(markdown_content)
                     self.send_response(200)
                     self.send_header("Content-Type", "application/json")
@@ -4132,6 +4188,8 @@ class Handler(SimpleHTTPRequestHandler):
             else:
                 try:
                     sent = send_patch_notes_email(config, recipients, versions)
+                    # So a <!-- send --> line added later doesn't email these again
+                    set_patch_notes_sent([v["version"] for v in versions], True)
                     status, payload = 200, {"sent": sent, "subscribers": len(recipients)}
                 except (OSError, ValueError, smtplib.SMTPException) as e:
                     status, payload = 502, {"error": f"Mail server error: {e}"}
@@ -4520,6 +4578,7 @@ if __name__ == "__main__":
     _autosave_thread = threading.Thread(target=_autosave_loop, daemon=True, name="autosave")
     _autosave_thread.start()
     print("💾 Autosave thread started (every 2 minutes)")
+    threading.Thread(target=patch_notes_mailer, daemon=True, name="patch-notes-mailer").start()
 
     os.chdir(BASE_DIR)
     server = ThreadingHTTPServer(("0.0.0.0", 80), Handler)  # binds all interfaces
