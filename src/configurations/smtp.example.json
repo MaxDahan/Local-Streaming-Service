@@ -1,0 +1,8 @@
+{
+  "smtp_server": "smtp.gmail.com",
+  "smtp_port": 587,
+  "use_tls": true,
+  "sender_email": "you@example.com",
+  "sender_password": "an app password, not your normal one",
+  "from_name": "MaxiStreams"
+}

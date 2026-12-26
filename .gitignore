@@ -20,6 +20,7 @@ media/converted/**
 # Chat/data history and local notes
 output/chat_history/
 src/configurations/users.json
+src/configurations/smtp.json
 output/folder_resume.json
 chat_history/
 backup-channels.json

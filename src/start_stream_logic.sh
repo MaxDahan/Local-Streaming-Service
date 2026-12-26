@@ -56,6 +56,19 @@ if [ ${#FOLDERS[@]} -eq 0 ]; then
   exit 1
 fi
 
+# Optional case-insensitive regex filters on each file's path inside its folder
+MATCH=$(jq -r --arg id "$CHANNEL" '.. | objects | select(.id==$id) | .match // empty' "$BASE_DIR/channels.json")
+EXCLUDE=$(jq -r --arg id "$CHANNEL" '.. | objects | select(.id==$id) | .exclude // empty' "$BASE_DIR/channels.json")
+
+wanted() {
+  shopt -s nocasematch
+  local keep=0
+  [[ -n "$MATCH" && ! "$1" =~ $MATCH ]] && keep=1
+  [[ -n "$EXCLUDE" && "$1" =~ $EXCLUDE ]] && keep=1
+  shopt -u nocasematch
+  return $keep
+}
+
 # Collect and shuffle playlist once
 # Clean old .ts files
 rm -f "$OUTPUT_DIR"/*.ts
@@ -77,7 +90,7 @@ for folder in "${FOLDERS[@]}"; do
     echo "   ✅ Folder exists. Collecting mp4 files..."
     declare -a files=()
     while IFS= read -r -d '' file; do
-      files+=("$file")
+      wanted "${file#"$MEDIA_DIR"/}" && files+=("$file")
     done < <(find "$MEDIA_DIR" -type f \( -iname "*.mp4" -o -iname "*.MP4" \) ! -name "._*" -print0)
     if [ ${#files[@]} -gt 0 ]; then
       show_names+=("$folder")

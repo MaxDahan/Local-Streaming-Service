@@ -44,6 +44,15 @@ button{cursor:pointer;background:#17316d} .row{display:flex;justify-content:spac
       <tbody id="users"></tbody>
     </table>
   </section>
+  <section class="card">
+    <h2>Release Patch Notes</h2>
+    <p id="patchMsg" class="muted" style="margin:0 0 10px;">Loading...</p>
+    <div id="patchVersions" style="max-height:220px;overflow-y:auto;margin-bottom:10px;"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button id="patchLatest" type="button">Select Most Recent Only</button>
+      <button id="patchSend" type="button">Email Selected Versions</button>
+    </div>
+  </section>
 </main>
 <script>
 const $ = (id)=>document.getElementById(id);
@@ -205,11 +214,38 @@ $("reloadUsers").onclick=async()=>{
   }
 };
 
+let patchSubscribers=0;
+async function patchNotes(){
+  const r=await fetch(adminUrl("/api/admin/patch_notes"),{cache:"no-store"}); if(!r.ok) return;
+  const d=await r.json(); patchSubscribers=d.subscribers;
+  $("patchMsg").textContent=`${d.subscribers} subscriber(s). `+(d.email_ready?"Tick the versions to email.":"Email is not set up yet: copy smtp.example.json to smtp.json in src/configurations and fill it in.");
+  const box=$("patchVersions"); box.innerHTML="";
+  d.versions.forEach((v,i)=>{
+    const label=document.createElement("label"); label.style.display="block";
+    const check=document.createElement("input"); check.type="checkbox"; check.value=v.version; check.checked=i===0;
+    label.append(check,` ${v.version} ${v.title}`); box.appendChild(label);
+  });
+}
+$("patchLatest").onclick=()=>$("patchVersions").querySelectorAll("input").forEach((c,i)=>c.checked=i===0);
+$("patchSend").onclick=async()=>{
+  const versions=[...$("patchVersions").querySelectorAll("input:checked")].map(c=>c.value);
+  if(!versions.length){ $("patchMsg").textContent="Pick at least one version."; return; }
+  if(!confirm(`Email ${versions.join(", ")} to ${patchSubscribers} subscriber(s)?`)) return;
+  $("patchSend").disabled=true; $("patchMsg").textContent="Sending...";
+  try{
+    const r=await fetch("/api/admin/patch_notes/send",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:authToken,versions})});
+    const d=await r.json();
+    $("patchMsg").textContent=r.ok?`Sent to ${d.sent} of ${d.subscribers} subscriber(s).`:d.error;
+  }catch(_){ $("patchMsg").textContent="Network error while sending"; }
+  $("patchSend").disabled=false;
+};
+
 (async()=>{
   authToken = readToken();
   if(!await requireAdmin()) return;
   const poll=await health();
   await users();
+  await patchNotes();
   setInterval(()=>health().catch(()=>{}),poll);
 })();
 </script>

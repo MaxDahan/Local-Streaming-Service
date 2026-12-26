@@ -97,6 +97,9 @@ Server log:
 - Paths are repository-relative by default (for example `media_root` uses `media/converted`).
 - Use an SSD for better stream performance.
 - Long-running outputs/logs rotate and segment files are cleaned up over time.
+- Patch note emails: copy `src/configurations/smtp.example.json` to `smtp.json` (git-ignored) and fill in your mail account. Users opt in from the account menu; admins send versions from `/admin/health`.
+- The web server only serves `channels.json`, stream segments and `src/images/`. Anything else needs its own handler in `start_server.py`.
+- In `channels.json`, `match` and `exclude` are optional case-insensitive regexes on file paths within the channel's folders.
 
 ## Is it easy for someone else to set up?
 

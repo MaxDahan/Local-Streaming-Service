@@ -1187,66 +1187,54 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
   flex-wrap:wrap;
   gap:12px;
 }
-/* ── Watch Time Leaderboard ────────────────────────────── */
-.watch-time-leaderboard {
-  position:fixed;
-  bottom:20px;
-  right:20px;
-  min-width:220px;
-  max-width:280px;
-  background:color-mix(in srgb, var(--bg-card) 92%, #000 8%);
-  border:1px solid var(--border-input);
-  border-radius:12px;
-  box-shadow:0 8px 24px rgba(0,0,0,0.3);
-  z-index:45;
-  animation:slideInRight 0.3s ease;
-}
-@keyframes slideInRight {
-  from { transform:translateX(320px); opacity:0; }
-  to { transform:translateX(0); opacity:1; }
-}
-.watch-time-leaderboard-content {
+/* ── Home page cards ─────────────────────────────────── */
+.fullscreen-chat {
+  position:absolute;
+  top:16px;
+  right:16px;
+  z-index:2147483647;
   display:flex;
   flex-direction:column;
+  gap:6px;
+  max-width:min(340px, 60vw);
+  pointer-events:none;
+  text-align:left;
 }
-.watch-time-leaderboard-title {
-  padding:10px 12px 8px;
-  font-size:12px;
-  font-weight:700;
-  color:var(--text-main);
-  border-bottom:1px solid var(--border-card);
-  letter-spacing:0.03em;
+.fullscreen-chat div {
+  background:rgba(0,0,0,0.72);
+  color:#fff;
+  padding:8px 12px;
+  border-radius:8px;
+  font-size:14px;
+  overflow-wrap:anywhere;
 }
+.library-stats {
+  display:grid;
+  grid-template-columns:auto 1fr;
+  gap:6px 16px;
+  width:100%;
+  font-size:13px;
+  text-align:left;
+}
+.library-stats span { color:var(--text-muted); }
+.library-stats strong { color:var(--text-main); }
+/* ── Watch Time Leaderboard ────────────────────────────── */
 .watch-time-leaderboard-list {
   display:flex;
   flex-direction:column;
-  gap:0;
-  max-height:280px;
-  overflow-y:auto;
-  padding:4px 0;
-}
-.watch-time-leaderboard-list::-webkit-scrollbar {
-  width:6px;
-}
-.watch-time-leaderboard-list::-webkit-scrollbar-thumb {
-  background:color-mix(in srgb, var(--border-input) 70%, transparent 30%);
-  border-radius:3px;
+  width:100%;
+  text-align:left;
 }
 .watch-time-entry {
   display:flex;
   align-items:center;
   gap:8px;
   padding:6px 12px;
-  font-size:11px;
-  color:var(--text-muted);
+  font-size:13px;
   border-bottom:1px solid color-mix(in srgb, var(--border-card) 50%, transparent 50%);
-  transition:background 0.15s;
 }
 .watch-time-entry:last-child {
   border-bottom:none;
-}
-.watch-time-entry:hover {
-  background:color-mix(in srgb, var(--bg-button) 60%, transparent 40%);
 }
 .watch-time-entry-rank {
   min-width:20px;
@@ -1264,48 +1252,7 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
 .watch-time-entry-hours {
   font-weight:600;
   color:var(--accent-strong);
-  flex-shrink:0;
   white-space:nowrap;
-}
-.watch-time-loading {
-  padding:12px;
-  text-align:center;
-  font-size:11px;
-  color:var(--text-muted);
-}
-.watch-time-empty {
-  padding:12px;
-  text-align:center;
-  font-size:11px;
-  color:var(--text-muted);
-}
-#watchTimeToggleBtn {
-  position:fixed;
-  bottom:20px;
-  right:20px;
-  width:48px;
-  height:48px;
-  border-radius:999px;
-  border:1px solid var(--border-input);
-  cursor:pointer;
-  background:linear-gradient(145deg, color-mix(in srgb, var(--bg-card) 78%, #fff 22%), var(--bg-button));
-  font-size:22px;
-  line-height:1;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  box-shadow:0 8px 20px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.12);
-  transition:transform 100ms ease, box-shadow 100ms ease;
-  user-select:none;
-  z-index:45;
-}
-#watchTimeToggleBtn:hover {
-  transform:translateY(-1px) scale(1.05);
-  box-shadow:0 10px 24px rgba(0,0,0,0.32);
-}
-#watchTimeToggleBtn:active {
-  transform:scale(0.88);
-  box-shadow:0 4px 10px rgba(0,0,0,0.28);
 }
 /* Blaze filter layer — receives the CSS filter so body never gets one
    (applying filter to body breaks position:fixed containment) */
@@ -2345,6 +2292,8 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
   bottom:calc(100% + 8px);
   right:0;
   width:220px;
+  max-height:calc(100vh - 90px);
+  overflow-y:auto;
   background:var(--bg-sidebar);
   border:1px solid var(--border-input);
   border-radius:12px;
@@ -2353,6 +2302,11 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
   z-index:1;
 }
 .user-panel.open { display:block; }
+.user-panel .patch-mail {
+  margin-top:10px;
+  padding-top:8px;
+  border-top:1px solid var(--border-input);
+}
 .user-panel .auth-panel-identity {
   margin:0 0 8px;
   padding:6px 8px;
@@ -2876,7 +2830,7 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
 }
 .browse-card-cover {
   width:100%;
-  aspect-ratio:16/9;
+  aspect-ratio:2/3;
   background:color-mix(in srgb, var(--bg-card) 70%, #000 30%);
   display:flex;
   align-items:center;
@@ -2939,7 +2893,7 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
 .browse-card-cover img {
   width:100%;
   height:100%;
-  object-fit:cover;
+  object-fit:contain;
   display:block;
 }
 .browse-card-cover-placeholder {
@@ -2985,7 +2939,7 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
   background:linear-gradient(90deg, var(--bg-card) 25%, var(--border-card) 50%, var(--bg-card) 75%);
   background-size:300% 100%;
   animation:browseSkeletonShimmer 1.6s ease-in-out infinite;
-  aspect-ratio:16/9;
+  aspect-ratio:2/3;
   min-height:100px;
 }
 @keyframes browseSkeletonShimmer {
@@ -3048,19 +3002,22 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
 .breadcrumb-nav {
   display:flex;
   align-items:center;
+  justify-content:center;
   gap:4px;
   margin-bottom:14px;
   padding:0 0 8px;
   border-bottom:1px solid rgba(255,255,255,0.08);
-  font-size:12px;
+  font-size:13px;
   flex-wrap:wrap;
 }
 .breadcrumb-item {
+  background:none;
+  border:none;
+  font:inherit;
   color:var(--link);
-  text-decoration:none;
   cursor:pointer;
   transition:color 0.15s;
-  padding:2px 6px;
+  padding:4px 8px;
   border-radius:4px;
   display:inline-block;
 }
@@ -3077,6 +3034,28 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
   color:var(--text-muted);
   opacity:0.5;
 }
+.season-chips {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:8px;
+  margin-top:20px;
+}
+.season-chips:empty { display:none; }
+.season-chip {
+  padding:8px 16px;
+  border-radius:999px;
+  border:1px solid var(--border-input);
+  background:var(--bg-button);
+  color:var(--text-main);
+  font-weight:600;
+  cursor:pointer;
+}
+.season-chip:hover { background:var(--bg-button-hover); }
+.season-chip.active { background:var(--accent-grad); color:var(--accent-text); border-color:transparent; }
+.browse-cards.episode-rows { grid-template-columns:1fr; gap:6px; }
+.episode-rows .browse-card-cover { display:none; }
+.episode-rows .browse-card:hover { transform:none; }
 
 .theme-dock {
   display:block;
@@ -3230,86 +3209,30 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
 }
 </style>
 <script>
-/* Viewport-based Lazy Loading Manager for Cover Images */
-(function() {
-  const lazyImageManager = {
-    observer: null,
-    queue: [],
-    loading: new Set(),
-    maxConcurrentLoads: 4,
-    
-    init() {
-      const options = {
-        root: null,
-        rootMargin: '100px',
-        threshold: 0.01
-      };
-      
-      this.observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            this.loadImage(entry.target);
-          }
-        });
-      }, options);
-    },
-    
-    observe(img) {
-      if (!this.observer) this.init();
-      if (img.dataset.lazyLoaded === 'true') return;
-      img.dataset.lazyLoaded = 'queued';
-      this.queue.push(img);
-      this.observer.observe(img);
-      this.processQueue();
-    },
-    
-    loadImage(img) {
-      if (img.dataset.lazyLoaded === 'true' || this.loading.has(img)) return;
-      if (this.loading.size >= this.maxConcurrentLoads) {
-        if (!this.queue.includes(img)) this.queue.unshift(img);
-        return;
-      }
-      
-      this.loading.add(img);
-      const path = img.dataset.path;
-      if (!path) {
-        this.loading.delete(img);
-        img.dataset.lazyLoaded = 'true';
-        return;
-      }
-      
-      const tempImg = new Image();
-      tempImg.onload = () => {
-        img.src = `/api/folder_cover?path=${encodeURIComponent(path)}`;
-        img.dataset.lazyLoaded = 'true';
-        this.loading.delete(img);
-        this.processQueue();
-      };
-      tempImg.onerror = () => {
-        img.dataset.lazyLoaded = 'true';
-        this.loading.delete(img);
-        this.processQueue();
-      };
-      
-      tempImg.src = `/api/folder_cover?path=${encodeURIComponent(path)}`;
-    },
-    
-    processQueue() {
-      while (this.queue.length > 0 && this.loading.size < this.maxConcurrentLoads) {
-        const img = this.queue.shift();
-        if (img.dataset.lazyLoaded !== 'true') {
-          this.loadImage(img);
-        }
-      }
-    },
-    
-    disconnect() {
-      if (this.observer) this.observer.disconnect();
+// Loads cover art as it scrolls into view, strictly in page order (top to
+// bottom), a few at a time.
+window.coverLoader = (() => {
+  const pending = new Set();
+  let active = 0;
+  const pageOrder = (a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) ? -1 : 1;
+  function pump(){
+    const queue = [...pending].sort(pageOrder);
+    while(active < 4 && queue.length){
+      const img = queue.shift();
+      pending.delete(img);
+      observer.unobserve(img);
+      active++;
+      const done = () => { active--; pump(); };
+      img.addEventListener("load", done, {once:true});
+      img.addEventListener("error", done, {once:true});
+      img.src = `/api/folder_cover?path=${encodeURIComponent(img.dataset.path)}`;
     }
-  };
-  
-  window.lazyImageManager = lazyImageManager;
-  lazyImageManager.init();
+  }
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => e.isIntersecting ? pending.add(e.target) : pending.delete(e.target));
+    pump();
+  }, {rootMargin:"200px"});
+  return { observe: img => observer.observe(img) };
 })();
 </script>
 </head>
@@ -3343,6 +3266,17 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
       <div class="home-live-users" id="homeCurrentUsersList" aria-live="polite">
         <p class="home-live-users-empty">Waiting for activity...</p>
       </div>
+    </div>
+    <div class="home-live-card">
+      <h3>📊 Watch Time Leaders</h3>
+      <div id="watchTimeLeaderboardList" class="watch-time-leaderboard-list">
+        <p class="home-live-users-empty">Loading...</p>
+      </div>
+    </div>
+    <div class="home-live-card" id="libraryStatsCard" style="display:none;">
+      <h3>📚 Library Stats</h3>
+      <div id="libraryStats" class="library-stats"></div>
+      <p class="home-live-users-empty" id="libraryStatsNote"></p>
     </div>
     <div class="home-actions">
       <button class="home-action" onclick="playRandomChannel()">🎲 Random Channel</button>
@@ -3395,8 +3329,6 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
       <p>Browse shows and movies from your media library.</p>
       <button class="browse-random-btn" id="browseRandomBtn" type="button">🎲 Random Show</button>
     </div>
-    <!-- Breadcrumb navigation (hidden at root level) -->
-    <div id="browseBreadcrumb"></div>
     <!-- Top-level section selector: All / Shows / Movies -->
     <div class="browse-section-tabs" id="browseSectionTabs">
       <button class="browse-section-tab active" data-section="all">All Media</button>
@@ -3411,11 +3343,14 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
       <button class="browse-cat-tab" data-cat="anime">Anime</button>
       <button class="browse-cat-tab" data-cat="docs">Docs</button>
       <button class="browse-cat-tab" data-cat="comedy">Comedy</button>
+      <button class="browse-cat-tab" data-cat="french">French</button>
       <button class="browse-cat-tab" data-cat="music">Music</button>
     </div>
     <!-- Movie sub-genre tabs (visible when section = movies) -->
     <div class="browse-cat-tabs" id="browseMovieCatTabs" style="display:none">
       <button class="browse-cat-tab active" data-cat="all">All Movies</button>
+      <button class="browse-cat-tab" data-cat="french">French</button>
+      <button class="browse-cat-tab" data-cat="holiday">Holiday</button>
       <button class="browse-cat-tab" data-cat="action">Action</button>
       <button class="browse-cat-tab" data-cat="horror">Horror</button>
       <button class="browse-cat-tab" data-cat="scifi">Sci-Fi</button>
@@ -3533,7 +3468,7 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
       <div class="chat-empty">No messages yet.</div>
     </div>
     <div class="chat-input-wrap">
-      <input id="chatInput" type="text" maxlength="500" placeholder="Type a message..." autocomplete="off" />
+      <input id="chatInput" name="chat-message" type="text" maxlength="500" placeholder="Type a message..." autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore />
       <button id="chatSendBtn" type="button">Send</button>
     </div>
   </div>
@@ -3543,15 +3478,6 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
       <div class="series-info-details" id="seriesInfoDetails"></div>
     </div>
   </div>
-  <div id="watchTimeLeaderboard" class="watch-time-leaderboard" style="display:none;">
-    <div class="watch-time-leaderboard-content">
-      <div class="watch-time-leaderboard-title">📊 Watch Time Leaders</div>
-      <div class="watch-time-leaderboard-list" id="watchTimeLeaderboardList">
-        <div class="watch-time-loading">Loading...</div>
-      </div>
-    </div>
-  </div>
-  <button id="watchTimeToggleBtn" title="Toggle watch time leaderboard" aria-label="Toggle watch time leaderboard" style="display:none;">📊</button>
 </div>
 
 <svg id="blazeSvgDefs" width="0" height="0" style="position:absolute;top:-9999px;left:-9999px;overflow:hidden;" aria-hidden="true">
@@ -3678,20 +3604,23 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
   <div class="user-panel" id="userPanel">
     <p id="authPanelIdentity" class="auth-panel-identity logged-out">Logged out</p>
     <a id="adminHealthPanelLink" class="admin-health-link" href="#" aria-label="Open admin health dashboard">Admin Health Dashboard</a>
-    <label for="usernameInput">Username</label>
-    <input id="usernameInput" type="text" maxlength="32" placeholder="username" />
-    <label for="passwordInput">Password</label>
-    <input id="passwordInput" type="password" maxlength="64" placeholder="password" />
-    <p class="auth-note">Do not use a real secure password here.</p>
-    <details id="passwordTools" class="password-tools">
-      <summary>Password Help & Reset</summary>
-      <div class="password-tools-body">
-        <label for="newPasswordInput">New Password (for change)</label>
-        <input id="newPasswordInput" type="password" maxlength="64" placeholder="new password" />
-        <button id="changePasswordBtn" type="button" class="secondary">Change Password</button>
-        <a id="forgotPasswordLink" class="forgot-password-link" href="#">Forgot password? Email support</a>
-      </div>
-    </details>
+    <!-- A separate form stops password managers treating other boxes (chat) as the username -->
+    <form id="authForm" style="display:contents" onsubmit="return false">
+      <label for="usernameInput">Username</label>
+      <input id="usernameInput" type="text" maxlength="32" placeholder="username" autocomplete="username" />
+      <label for="passwordInput">Password</label>
+      <input id="passwordInput" type="password" maxlength="64" placeholder="password" autocomplete="current-password" />
+      <p class="auth-note">Do not use a real secure password here.</p>
+      <details id="passwordTools" class="password-tools">
+        <summary>Password Help & Reset</summary>
+        <div class="password-tools-body">
+          <label for="newPasswordInput">New Password (for change)</label>
+          <input id="newPasswordInput" type="password" maxlength="64" placeholder="new password" autocomplete="new-password" />
+          <button id="changePasswordBtn" type="button" class="secondary">Change Password</button>
+          <a id="forgotPasswordLink" class="forgot-password-link" href="#">Forgot password? Email support</a>
+        </div>
+      </details>
+    </form>
     <label class="auth-remember" title="Keep account logged in on this browser">
       <input id="rememberMeToggle" type="checkbox" checked />
       <span>Remember Me</span>
@@ -3702,6 +3631,12 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
       <button id="loginBtn" type="button">Login</button>
       <button id="renameAccountBtn" type="button" class="secondary">Rename (1/day)</button>
       <button id="logoutBtn" type="button" class="secondary">Logout</button>
+    </div>
+    <div id="patchMailPrefs" class="patch-mail" style="display:none;">
+      <label class="auth-remember"><input id="patchMailToggle" type="checkbox" /><span>📬 Email me patch notes</span></label>
+      <input id="patchMailInput" type="email" maxlength="200" placeholder="you@example.com" autocomplete="email" />
+      <button id="patchMailSaveBtn" type="button" class="secondary">Save email preference</button>
+      <p id="patchMailStatus" class="auth-status" style="display:none;"></p>
     </div>
     <p id="authStatus" class="auth-status">Not logged in</p>
   </div>
@@ -3972,14 +3907,6 @@ function initCookieClicker(){
     if(cookiePollTimer) clearInterval(cookiePollTimer);
     cookiePollTimer = setInterval(fetchCookieCount, 4000);
   } catch (_) {}
-}
-
-function initWatchTimeLeaderboard(){
-  const watchTimeToggleBtn = document.getElementById("watchTimeToggleBtn");
-  if(watchTimeToggleBtn && authToken){
-    watchTimeToggleBtn.style.display = "block";
-    watchTimeToggleBtn.addEventListener("click", toggleWatchTimeLeaderboard);
-  }
 }
 
 function renderBluntLeaderboard(entries){
@@ -5196,7 +5123,6 @@ let userFavoritePaths = new Set();
 let browseLibraryItems = []; // cache of all folder items from last loadBrowseDashboard call
 let browseActiveSection = "all"; // "all" | "shows" | "movies"
 let browseMoviesCache = null;    // cached flat movie list from /api/movies_flat
-let browseBreadcrumb = []; // Track breadcrumb path for navigation display
 
 function syncFavoriteStars(){
   const loggedIn = Boolean(authToken && authUsername);
@@ -5273,80 +5199,88 @@ function fetchFavorites(){
     .catch(() => {});
 }
 
-/* ── Watch Time Tracking ──────────────────────────────── */
-let watchTimeTrackingInterval = null;
-let lastWatchTimeReportedAt = Date.now();
+/* ── Watch Time ───────────────────────────────────────── */
+const WATCH_TIME_REPORT_SECONDS = 15;
 
-function startWatchTimeTracking() {
-  if(watchTimeTrackingInterval) return;
-  if(!authToken) return;
-  
-  watchTimeTrackingInterval = setInterval(() => {
-    if(!authToken || !activeSlot || currentChannelId) return;
-    
-    const now = Date.now();
-    const secondsElapsed = Math.floor((now - lastWatchTimeReportedAt) / 1000);
-    if(secondsElapsed < 5) return; // Only report every 5 seconds
-    
-    lastWatchTimeReportedAt = now;
-    fetch(`/api/watch_time/add?seconds=${secondsElapsed}&token=${encodeURIComponent(authToken)}`, {
-      method: "POST",
-      keepalive: true
-    }).catch(() => {});
-  }, 5000);
-}
+// Credit time only while something is actually playing (channels included)
+setInterval(() => {
+  if(!authToken || video.paused || video.readyState < 3) return;
+  fetch(`/api/watch_time/add?seconds=${WATCH_TIME_REPORT_SECONDS}&token=${encodeURIComponent(authToken)}`, {
+    method: "POST",
+    keepalive: true
+  }).catch(() => {});
+}, WATCH_TIME_REPORT_SECONDS * 1000);
 
-function stopWatchTimeTracking() {
-  if(watchTimeTrackingInterval) {
-    clearInterval(watchTimeTrackingInterval);
-    watchTimeTrackingInterval = null;
-  }
+function fetchLibraryStats() {
+  const card = document.getElementById("libraryStatsCard");
+  if(!card) return;
+  fetch("/api/media/stats", { cache: "no-store" })
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(stats => {
+      if(!stats.files) return; // first scan still starting
+      const size = bytes => bytes >= 1e12 ? `${(bytes / 1e12).toFixed(2)} TB`
+        : bytes >= 1e9 ? `${(bytes / 1e9).toFixed(1)} GB` : `${Math.round(bytes / 1e6)} MB`;
+      const names = new Intl.DisplayNames(["en"], { type: "language" });
+      const languageName = code => {
+        if(code === "und") return "Unlabelled";
+        try { return names.of(code); } catch(_) { return code; }
+      };
+      const rows = [
+        ["Videos", stats.files.toLocaleString()],
+        ["Shows", stats.shows.toLocaleString()],
+        ["Movies", stats.by_type.Movies.toLocaleString()],
+        ["Episodes", stats.by_type.Shows.toLocaleString()],
+        ["Music videos", stats.by_type.Music.toLocaleString()],
+        ["Total size", size(stats.total_bytes)],
+        ["Average file", size(stats.average_bytes)],
+        ["Average bitrate", stats.average_mbps ? `${stats.average_mbps} Mbit/s` : "…"],
+        ["Hours of video", stats.total_seconds ? Math.round(stats.total_seconds / 3600).toLocaleString() : "…"],
+        ["Audio languages", Object.entries(stats.languages).slice(0, 4)
+          .map(([code, count]) => `${languageName(code)} ${count.toLocaleString()}`).join(", ") || "…"],
+      ];
+      const grid = document.getElementById("libraryStats");
+      grid.innerHTML = "";
+      rows.forEach(([label, value]) => {
+        const term = document.createElement("span");
+        term.textContent = label;
+        const detail = document.createElement("strong");
+        detail.textContent = value;
+        grid.append(term, detail);
+      });
+      document.getElementById("libraryStatsNote").textContent = stats.probed < stats.files
+        ? `Bitrate and language scan: ${stats.probed.toLocaleString()} of ${stats.files.toLocaleString()} files so far.`
+        : "";
+      card.style.display = "";
+    })
+    .catch(() => {});
 }
 
 function fetchWatchTimeLeaderboard() {
+  const list_ = document.getElementById("watchTimeLeaderboardList");
+  if(!list_) return;
   fetch("/api/watch_time/leaderboard")
     .then(r => r.ok ? r.json() : Promise.reject())
     .then(data => {
-      if(!data || !Array.isArray(data.leaderboard)) return;
-      displayWatchTimeLeaderboard(data.leaderboard);
+      const entries = (data && data.leaderboard) || [];
+      list_.innerHTML = entries.length ? "" : '<p class="home-live-users-empty">No watch time recorded yet.</p>';
+      entries.forEach((entry, index) => {
+        const hours = Math.floor(entry.watch_time_seconds / 3600);
+        const minutes = Math.floor((entry.watch_time_seconds % 3600) / 60);
+        const row = document.createElement("div");
+        row.className = "watch-time-entry";
+        [["rank", index + 1], ["name", entry.username], ["hours", hours ? `${hours}h ${minutes}m` : `${minutes}m`]]
+          .forEach(([part, text]) => {
+            const el = document.createElement("div");
+            el.className = `watch-time-entry-${part}`;
+            el.textContent = text;
+            row.appendChild(el);
+          });
+        list_.appendChild(row);
+      });
     })
     .catch(() => {
-      if(watchTimeLeaderboardList) {
-        watchTimeLeaderboardList.innerHTML = '<div class="watch-time-empty">Could not load leaderboard</div>';
-      }
+      list_.innerHTML = '<p class="home-live-users-empty">Could not load the leaderboard.</p>';
     });
-}
-
-function displayWatchTimeLeaderboard(entries) {
-  if(!watchTimeLeaderboardList) return;
-  
-  if(!entries || entries.length === 0) {
-    watchTimeLeaderboardList.innerHTML = '<div class="watch-time-empty">No watch time recorded yet</div>';
-    return;
-  }
-  
-  watchTimeLeaderboardList.innerHTML = entries.map((entry, index) => {
-    const hours = Math.floor(entry.watch_time_seconds / 3600);
-    const minutes = Math.floor((entry.watch_time_seconds % 3600) / 60);
-    const timeStr = hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
-    
-    return `<div class="watch-time-entry">
-      <div class="watch-time-entry-rank">${index + 1}</div>
-      <div class="watch-time-entry-name">${entry.username || "Anonymous"}</div>
-      <div class="watch-time-entry-hours">${timeStr}</div>
-    </div>`;
-  }).join("");
-}
-
-function toggleWatchTimeLeaderboard() {
-  if(!watchTimeLeaderboard) return;
-  watchTimeLeaderboardVisible = !watchTimeLeaderboardVisible;
-  if(watchTimeLeaderboardVisible) {
-    watchTimeLeaderboard.style.display = "block";
-    fetchWatchTimeLeaderboard();
-  } else {
-    watchTimeLeaderboard.style.display = "none";
-  }
 }
 
 function toggleFavorite(path, name){
@@ -5929,7 +5863,7 @@ let currentOnDemandPath = "";
 let currentFolderPlayPath = "";
 // Navigation history stack — each entry is a state to restore when back is clicked
 const navStack = [];
-let navStackSuppressNext = false; // set true to skip one auto-push
+let navRestoring = false; // true while navigateBack() rebuilds a view
 let currentScrollTop = 0; // Store scroll position before navigation
 let pendingSeekRequest = false;
 let lastStablePlaybackTime = 0;
@@ -6167,7 +6101,18 @@ function renderCurrentUsers(payload){
   });
 }
 
+function refreshHomeCards(){
+  // Presence polls every few seconds; these cards only need a slow refresh.
+  // A freshly rendered home page has no timestamp, so it loads right away.
+  const el = document.getElementById("watchTimeLeaderboardList");
+  if(!el || Date.now() - Number(el.dataset.fetched || 0) < 30000) return;
+  el.dataset.fetched = Date.now();
+  fetchWatchTimeLeaderboard();
+  fetchLibraryStats();
+}
+
 function fetchCurrentUsers(){
+  refreshHomeCards();
   const clientId = ensurePresenceClientId();
   if(!clientId) return;
 
@@ -6501,6 +6446,43 @@ function refreshForgotPasswordLink(){
   forgotPasswordLink.href = buildForgotPasswordMailto(username);
 }
 
+// Patch notes mailing list opt-in (account menu)
+function syncPatchMailPrefs(){
+  const box = document.getElementById("patchMailPrefs");
+  const toggle = document.getElementById("patchMailToggle");
+  const input = document.getElementById("patchMailInput");
+  const status = document.getElementById("patchMailStatus");
+  if(!box) return;
+  const loggedIn = Boolean(authToken && authUsername);
+  box.style.display = loggedIn ? "" : "none";
+  toggle.checked = false;
+  input.value = "";
+  status.style.display = "none";
+  if(!loggedIn) return;
+  fetch(`/api/account/patch_notes?token=${encodeURIComponent(authToken)}`, { cache: "no-store" })
+    .then(r => r.ok ? r.json() : null)
+    .then(data => {
+      if(!data) return;
+      toggle.checked = data.subscribed;
+      input.value = data.email;
+    })
+    .catch(() => {});
+}
+
+document.getElementById("patchMailSaveBtn").addEventListener("click", () => {
+  const status = document.getElementById("patchMailStatus");
+  const subscribed = document.getElementById("patchMailToggle").checked;
+  authPost("/api/account/patch_notes", {
+    token: authToken,
+    subscribed,
+    email: document.getElementById("patchMailInput").value.trim(),
+  }).then(({ ok, data }) => {
+    status.textContent = ok ? (subscribed ? "Saved. You're on the list." : "Saved. No patch note emails.")
+      : (data.error || "Could not save");
+    status.style.display = "";
+  });
+});
+
 function setAuthState(token="", username=""){
   const previousAuthUsername = authUsername;
   authToken = String(token || "").trim();
@@ -6560,7 +6542,7 @@ function setAuthState(token="", username=""){
   syncSuggestionsAuthState();
   syncThemeAuthHint();
   refreshAdminEntryButton();
-  initWatchTimeLeaderboard();
+  syncPatchMailPrefs();
   fetchCookieCount();
   fetchBluntCount();
   fetchSnakeData();
@@ -6728,6 +6710,29 @@ function renderChatMessages(messages, append=false){
   if(append && chatCollapsed && messages.length){
     setChatUnreadBadge(chatUnreadCount + messages.length);
   }
+  if(append) showFullscreenChat(messages);
+}
+
+// The chat panel is hidden in fullscreen, so pop new messages over the video.
+function showFullscreenChat(messages){
+  const host = document.fullscreenElement;
+  if(!host) return;
+  let stack = host.querySelector(".fullscreen-chat");
+  if(!stack){
+    stack = document.createElement("div");
+    stack.className = "fullscreen-chat";
+    stack.setAttribute("aria-live", "polite");
+    host.appendChild(stack);
+  }
+  messages.filter(msg => msg.username !== authUsername).forEach(msg => {
+    const toast = document.createElement("div");
+    const who = document.createElement("strong");
+    who.textContent = `${msg.username}: `;
+    toast.append(who, msg.text);
+    stack.appendChild(toast);
+    setTimeout(() => toast.remove(), 6000);
+  });
+  while(stack.children.length > 3) stack.firstChild.remove();
 }
 
 function fetchChatMessages(initial=false){
@@ -7750,9 +7755,9 @@ function renderQueueList(){
 
   function entryIndexBadge(entry, listIndex, listTotal){
     const season = String((entry && entry.season_folder) || "").trim() || noSeasonKey;
-    // In All Seasons view for shuffle: show position in the visible list
+    // In All Seasons view for shuffle: show the position in the queue (searching must not renumber it)
     if(activeSeason === "__all__" && onDemandPlayMode === "shuffle"){
-      return `${listIndex + 1}/${listTotal}`;
+      return `${entry.position}/${entry.total}`;
     }
     const total = seasonCounts[season] || entry.total;
     const pos = entry._season_pos || entry.position;
@@ -7772,8 +7777,8 @@ function renderQueueList(){
     const seg = raw.split("/").filter(Boolean);
     let name = seg[seg.length - 1] || raw;
     // Strip SxxExx prefix with optional dash separator
-    name = name.replace(/^S\d{1,2}E\d{1,3}(?:\s*[-–]\s*E?\d{1,3})?\s*[-–]?\s*/i, "");
-    name = name.replace(/^\d{1,2}x\d{1,3}(?:\s*[-–]\s*\d{1,3})?\s*[-–]?\s*/i, "");
+    name = name.replace(/^S\d{1,4}E\d{1,3}(?:-?E\d{1,3})?\s*[-–]?\s*/i, "");
+    name = name.replace(/^\d{1,2}x\d{2}\s*[-–]?\s*/i, "");
     // Strip extension, normalize separators
     name = name.replace(/\.[^.]+$/, "").replace(/[._]+/g, " ").trim();
     return name || raw;
@@ -7815,7 +7820,6 @@ function renderQueueList(){
       const rowRelativeTop = rowRect.top - containerRect.top + container.scrollTop;
       const rowHeight = currentRow.offsetHeight || 30;
       container.scrollTop = Math.max(0, rowRelativeTop - rowHeight);
-      lastQueueCurrentPosition = rowTop;
       positionPlaybackUiUnderStream();
       positionChatUnderStream();
     });
@@ -8193,7 +8197,7 @@ function requestOnDemandSeek(targetSeconds, preferServer=false){
 
       activeSlot = d.slot;
       currentOnDemandPath = d.source_path || currentOnDemandPath;
-      onDemandBaseOffsetSeconds = seekSeconds;
+      onDemandBaseOffsetSeconds = Number.isFinite(d.seek_seconds) ? d.seek_seconds : seekSeconds;
       if(typeof d.duration_seconds === "number") setOnDemandDuration(d.duration_seconds);
       setOnDemandPlayMode(d.play_mode || onDemandPlayMode || "single");
 
@@ -8260,23 +8264,13 @@ function formatEpisodeTitle(name, type="file"){
     .replace(/\s+/g, " ")
     .trim();
 
-  const match = normalized.match(/\b(?:S\d{1,2}E\d{1,2}(?:\s*[-–]\s*E?\d{1,2})?|\d{1,2}x\d{1,2}(?:\s*[-–]\s*\d{1,2})?)\b/i);
-  if(match && match.index !== undefined){
-    let cleaned = normalized
-      .slice(match.index)
-      .replace(/^[\s\-–_:]+/, "")
-      .replace(/\s*[-–]\s*/g, " - ")
-      .trim();
-
-    cleaned = cleaned.replace(
-      /^(?:S\d{1,2}E(\d{1,2})(?:\s*[-–]\s*E?\d{1,2})?|(\d{1,2})x(\d{1,2})(?:\s*[-–]\s*\d{1,2})?)\b/i,
-      (_, epFromSeason, _seasonNum, epFromX) => `E${(epFromSeason || epFromX || "").replace(/^E/i, "")}`
-    );
-
-    // Remove any episode range/multi-episode notation (e.g., "E19 - E20" becomes "E19")
-    cleaned = cleaned.replace(/^(E\d+)\s*[-–]\s*E?\d+.*$/i, "$1");
-
-    return cleaned.trim();
+  // A second number only belongs to the marker when written as one (S01E06-E07,
+  // S01E06-07). " - 42-Year-Old Virgin" is the episode's title, not a range.
+  const match = normalized.match(/\b(?:S\d{1,4}E(\d{1,3})|\d{1,2}x(\d{2}))(?:-?E\d{1,3}|-\d{2}(?![\w-]))*(?!\w)/i);
+  if(match){
+    const label = `E${match[1] || match[2]}`;
+    const rest = normalized.slice(match.index + match[0].length).replace(/^[\s\-–_:]+/, "").trim();
+    return rest ? `${label} - ${rest}` : label;
   }
 
   return normalized;
@@ -8513,43 +8507,21 @@ function setNowPlayingTitle(title){
 }
 
 function displaySeriesInfo(displayPath) {
-  if(!displayPath || !seriesInfoPanel) return;
-  
-  const parts = displayPath.split("/").map(p => p.trim()).filter(Boolean);
-  if(parts.length < 2) {
+  if(!seriesInfoPanel) return;
+  // The display title is "Show / Season / E05 - Name"; the season number only
+  // survives in the source filename.
+  const parts = String(displayPath || "").split(" / ");
+  const file = currentOnDemandPath.split("/").pop() || "";
+  const marker = file.match(/S(\d{1,4})[\s._]*E(\d{1,3})/i) || file.match(/\b(\d{1,2})x(\d{2})\b/i);
+  if(parts.length < 2 || !marker){
     seriesInfoPanel.style.display = "none";
     return;
   }
-  
-  const seriesName = parts[parts.length - 2];
-  const filename = parts[parts.length - 1];
-  
-  // Extract season and episode from filename
-  // Matches patterns like: S01E05, S2E10, etc.
-  const seasonEpisodeMatch = filename.match(/[Ss](\d+)[Ee](\d+)/i);
-  
-  let details = "";
-  if(seasonEpisodeMatch) {
-    const season = parseInt(seasonEpisodeMatch[1], 10);
-    const episode = parseInt(seasonEpisodeMatch[2], 10);
-    
-    // Extract episode title if present (after - or .)
-    let episodeTitle = filename;
-    const titleMatch = filename.match(/[Ee]\d+\s*(?:[-–.]\s*)?(.+?)(?:\.[^.]+)?$/);
-    if(titleMatch) {
-      episodeTitle = titleMatch[1].trim();
-    }
-    
-    seriesInfoTitle.textContent = seriesName;
-    details = `Season ${season} • Episode ${episode}`;
-    if(episodeTitle && episodeTitle !== filename) {
-      details += ` • ${episodeTitle}`;
-    }
-    seriesInfoDetails.textContent = details;
-    seriesInfoPanel.style.display = "block";
-  } else {
-    seriesInfoPanel.style.display = "none";
-  }
+  const episodeTitle = parts[parts.length - 1].replace(/^(?:S\d+)?E\d+\s*[-–:]?\s*/i, "");
+  seriesInfoTitle.textContent = parts[0];
+  seriesInfoDetails.textContent = [`Season ${Number(marker[1])}`, `Episode ${Number(marker[2])}`, episodeTitle]
+    .filter(Boolean).join(" • ");
+  seriesInfoPanel.style.display = "block";
 }
 
 function setSelectedBrowseItem(item){
@@ -8661,13 +8633,7 @@ function stopAndShowHome(){
   if(mode === "channels" && currentChannelId){
     pushNav({type:"channel", channelId:currentChannelId, channelLabel:currentChannelLabel});
   } else if(mode === "browse"){
-    if(currentFolderPlayPath && onDemandPlayMode && onDemandPlayMode !== "single"){
-      pushNav({type:"folder_play", path:currentFolderPlayPath, playMode:onDemandPlayMode,
-               folderLabel:currentFolderPlayPath.split("/").pop()});
-    } else {
-      const scrollPos = getScrollTop();
-      pushNav({type:"browse", path:currentPath, section:browseActiveSection, scrollTop:scrollPos});
-    }
+    pushNav(currentViewState());
   }
   searchInput.value = "";
   applyListFilter();
@@ -9026,8 +8992,8 @@ video.addEventListener("timeupdate", () => {
     lastProgressSaveTime = now;
     saveEpisodeProgress();
   }
-  // Save position for refresh restore (every 5s, single file only)
-  if(currentOnDemandPath && onDemandPlayMode === "single" && !pendingOnDemand && !pendingSeekRequest && now - lastPositionSaveTime > 5000){
+  // Save position for refresh restore (every 5s; chronological has its own checkpoint)
+  if(currentOnDemandPath && onDemandPlayMode !== "chronological" && !pendingOnDemand && !pendingSeekRequest && now - lastPositionSaveTime > 5000){
     lastPositionSaveTime = now;
     const absPos = Math.floor(onDemandBaseOffsetSeconds + lastStablePlaybackTime);
     try { sessionStorage.setItem("od_resume_pos", JSON.stringify({path: currentOnDemandPath, pos: absPos})); } catch(_){}
@@ -9144,13 +9110,10 @@ const playerSubtitleMenu = document.getElementById("playerSubtitleMenu");
 const seriesInfoPanel = document.getElementById("seriesInfoPanel");
 const seriesInfoTitle = document.getElementById("seriesInfoTitle");
 const seriesInfoDetails = document.getElementById("seriesInfoDetails");
-const watchTimeLeaderboard = document.getElementById("watchTimeLeaderboard");
-const watchTimeLeaderboardList = document.getElementById("watchTimeLeaderboardList");
 
 let currentSubtitleTracks = [];
 let pendingSubtitleTracks = null;
 let activeSubtitleLang = "off";
-let watchTimeLeaderboardVisible = false;
 
 function setupSubtitleTracks(tracks) {
   [...video.querySelectorAll("track")].forEach(t => video.removeChild(t));
@@ -9162,7 +9125,7 @@ function setupSubtitleTracks(tracks) {
     el.kind = "subtitles";
     el.label = tr.label;
     el.srclang = tr.lang;
-    el.src = `/api/subtitle?path=${encodeURIComponent(tr.path)}`;
+    el.src = `/api/subtitle?path=${encodeURIComponent(tr.path)}&offset=${onDemandBaseOffsetSeconds}`;
     video.appendChild(el);
   });
   buildSubtitleMenu();
@@ -9422,6 +9385,7 @@ function resetPlayer() {
   currentOnDemandPreviewText = "";
   onDemandBufferedSeconds = 0;
   nowPlaying.innerHTML = "";
+  if(seriesInfoPanel) seriesInfoPanel.style.display = "none";
   if(contentRoot) contentRoot.classList.remove("playback-mode");
   if(contentRoot) contentRoot.classList.remove("folder-prompt-mode");
   if(contentRoot) contentRoot.classList.remove("queue-open");
@@ -9476,7 +9440,6 @@ function stopCurrentStream(){
 
 function stopVideo() {
   playRequestToken++;
-  stopWatchTimeTracking();
   if(currentChannelId) viewerLeave();
   stopCurrentStream();
   resetPlayer();
@@ -9656,7 +9619,6 @@ function playHLS(url, hideTimeline=false, title="", folder=false, sidebarItem=nu
     if(title && !isChannel) {
       setNowPlayingTitle(title);
       displaySeriesInfo(title);
-      startWatchTimeTracking();
     }
 
     // Call video.play() for both channel and on-demand.
@@ -9758,13 +9720,7 @@ function setMode(m){
         pushNav({type:"home"});
       }
     } else if(mode === "browse"){
-      if(currentFolderPlayPath && onDemandPlayMode && onDemandPlayMode !== "single"){
-        pushNav({type:"folder_play", path:currentFolderPlayPath, playMode:onDemandPlayMode,
-                 folderLabel:currentFolderPlayPath.split("/").pop()});
-      } else {
-        const scrollPos = getScrollTop();
-        pushNav({type:"browse", path:currentPath, section:browseActiveSection, scrollTop:scrollPos});
-      }
+      pushNav(currentViewState());
     }
   }
   resetContentScrollTop();
@@ -9909,7 +9865,6 @@ function makeBrowseCard(name, path, sub, progressPct, onclick, isFolder = true, 
   const img = document.createElement("img");
   img.alt = "";
   img.dataset.path = path;
-  img.dataset.lazyLoaded = 'false';
   img.onerror = () => { img.style.display = "none"; placeholder.style.display = ""; };
   const placeholder = document.createElement("span");
   placeholder.className = "browse-card-cover-placeholder";
@@ -9917,12 +9872,7 @@ function makeBrowseCard(name, path, sub, progressPct, onclick, isFolder = true, 
   placeholder.textContent = isFolder ? "📁" : "🎬";
   cover.appendChild(img);
   cover.appendChild(placeholder);
-  // Lazy load image when added to DOM
-  if (window.lazyImageManager) {
-    window.lazyImageManager.observe(img);
-  } else {
-    img.src = `/api/folder_cover?path=${encodeURIComponent(path)}`;
-  }
+  window.coverLoader.observe(img);
   // Favorite star button (only shown when logged in, via syncFavoriteStars)
   if(showFav){
     const favBtn = document.createElement("button");
@@ -10039,12 +9989,26 @@ const BROWSE_CATEGORY_MAP = {
   "Frozen Planet": "docs", "How Its Made": "docs", "How The Universe Works": "docs",
   "Life In Cold Blood": "docs", "Mind Field": "docs", "Mythbusters": "docs",
   "Planet Earth III": "docs", "The Blue Planet": "docs", "Through The Wormhole": "docs",
+  "Anthony Bourdain Parts Unknown": "docs", "Brave Wilderness": "docs", "Cousteau": "docs",
+  "Great White Odyssey": "docs", "Into Alaska": "docs", "Kurzesagst": "docs",
+  "Life Story": "docs", "Vsauce": "docs",
+  // Later additions
+  "Arrested Development": "shows", "Tulsa King": "shows", "Coluche": "comedy",
+  "MetaNerdz Lore": "cartoons", "Pink Panther": "cartoons", "Shaun The Sheep": "cartoons",
+  "The Stupendous Wave": "cartoons",
+  // French classics
+  "Babar": "french", "Barbapapa": "french", "Bonne Nuit Les Petits": "french",
+  "Capitaine Flam": "french", "Charlie and Lola": "french",
+  "Il Etait Une Fois L Homme": "french", "Il Etait Une Fois La Vie": "french",
+  "L Ile Aux Enfants": "french", "Les Shadoks": "french", "Maya The Bee": "french",
+  "Oui Oui": "french", "Picsou": "french", "San Ku Kai": "french", "Tchoupi": "french",
   // Music
-  "Music-Videos": "music", "Music Videos": "music",
+  "Music-Videos": "music", "Music Videos": "music", "Concerts": "music",
   // Movies
   "Movies": "movies", "Movies - 420": "movies", "Movies - Action": "movies",
   "Movies - Anime": "movies", "Movies - Comedy": "movies", "Movies - Crime": "movies",
-  "Movies - Documentaries": "movies", "Movies - Horror": "movies",
+  "Movies - Documentaries": "movies", "Movies - French": "movies", "Movies - Holiday": "movies",
+  "Movies - Horror": "movies",
   "Movies - Kids": "movies", "Movies - Sci-Fi": "movies", "Movies - Western": "movies",
   "Trailers": "movies",
 };
@@ -10063,6 +10027,8 @@ const MOVIE_FOLDER_GENRE_MAP = {
   "Movies - Comedy":       "comedy",
   "Movies - Crime":        "crime",
   "Movies - Documentaries":"documentary",
+  "Movies - French":       "french",
+  "Movies - Holiday":      "holiday",
   "Movies - Horror":       "horror",
   "Movies - Kids":         "kids",
   "Movies - Sci-Fi":       "scifi",
@@ -10078,13 +10044,6 @@ function loadBrowseDashboard(items){
     contentRoot.classList.add("browse-root-mode");
     contentRoot.classList.remove("folder-prompt-mode");
   }
-
-  // Reset breadcrumb to root (no breadcrumb needed at dashboard)
-  browseBreadcrumb = [];
-  
-  // Clear any breadcrumb display in the sidebar
-  const breadcrumbContainer = document.getElementById("browseBreadcrumb");
-  if(breadcrumbContainer) breadcrumbContainer.innerHTML = "";
 
   // Cache library items for favorites rendering
   browseLibraryItems = Array.isArray(items) ? items : [];
@@ -10134,7 +10093,7 @@ function loadBrowseDashboard(items){
         tab.classList.add("active");
         const cat = tab.dataset.cat;
         if(libTitle){
-          const labels = {all:"All Media", shows:"Sitcoms & Drama", cartoons:"Cartoons", anime:"Anime", docs:"Documentaries", comedy:"Comedy", music:"Music"};
+          const labels = {all:"All Media", shows:"Sitcoms & Drama", cartoons:"Cartoons", anime:"Anime", docs:"Documentaries", comedy:"Comedy", french:"French Classics", music:"Music"};
           libTitle.textContent = labels[cat] || "All Media";
         }
         applyListFilter();
@@ -10154,7 +10113,7 @@ function loadBrowseDashboard(items){
         tab.classList.add("active");
         const movieTitle = document.getElementById("browseMoviesSectionTitle");
         if(movieTitle){
-          const mLabels = {all:"All Movies", action:"Action", horror:"Horror", scifi:"Sci-Fi", comedy:"Comedy", crime:"Crime", kids:"Kids", western:"Western", anime:"Anime", "420":"420", documentary:"Documentary"};
+          const mLabels = {all:"All Movies", french:"French", holiday:"Holiday", action:"Action", horror:"Horror", scifi:"Sci-Fi", comedy:"Comedy", crime:"Crime", kids:"Kids", western:"Western", anime:"Anime", "420":"420", documentary:"Documentary"};
           movieTitle.textContent = mLabels[tab.dataset.cat] || "Movies";
         }
         renderMoviesCards(browseMoviesCache || []);
@@ -10240,13 +10199,25 @@ function updateContentBackBtn(){
 }
 
 function pushNav(state){
-  if(navStackSuppressNext){ navStackSuppressNext = false; return; }
-  // Avoid duplicate pushes
+  if(navRestoring) return;
   const last = navStack[navStack.length - 1];
-  if(last && last.type === state.type && last.path === state.path && last.channelId === state.channelId) return;
+  // Re-leaving the same place replaces its entry so the saved position stays current
+  if(last && last.type === state.type && last.path === state.path && last.channelId === state.channelId) navStack.pop();
   navStack.push(state);
   if(navStack.length > 12) navStack.shift();
   updateContentBackBtn();
+}
+
+// Where the viewer is right now in browse mode, in a form navigateBack() can restore.
+function currentViewState(){
+  if(currentFolderPlayPath && onDemandPlayMode && onDemandPlayMode !== "single"){
+    return {type:"folder_play", path:currentFolderPlayPath, playMode:onDemandPlayMode,
+            file:currentOnDemandPath,
+            seconds:Math.floor(onDemandBaseOffsetSeconds + (Number(video.currentTime) || 0)),
+            folderLabel:currentFolderPlayPath.split("/").pop()};
+  }
+  return {type:"browse", path:currentPath, section:browseActiveSection,
+          scrollTop:getScrollTop(), contentScrollTop:contentRoot ? contentRoot.scrollTop : 0};
 }
 
 function getScrollTop(){
@@ -10257,37 +10228,42 @@ function setScrollTop(value){
   if(list) list.scrollTop = value;
 }
 
-function buildBreadcrumbHTML(pathArray, section){
-  if(!pathArray || pathArray.length === 0) return "";
-  let html = '<div class="breadcrumb-nav">';
-  html += '<a href="#" onclick="event.preventDefault(); loadBrowseDashboard(browseLibraryItems);" class="breadcrumb-item breadcrumb-home">📂 Library</a>';
-  
-  pathArray.forEach((item, idx) => {
-    html += '<span class="breadcrumb-sep">/</span>';
-    if(idx === pathArray.length - 1){
-      html += `<span class="breadcrumb-item breadcrumb-current">${item.label}</span>`;
-    } else {
-      html += `<a href="#" class="breadcrumb-item" onclick="event.preventDefault(); loadFolder('${item.path}'); return false;">${item.label}</a>`;
-    }
+// Split a media path into its root and the folder names below it.
+function mediaPathParts(path){
+  const root = mediaRoots.find(r => path.startsWith(r + "/"));
+  return root ? {root, parts:path.slice(root.length + 1).split("/")} : {root:"", parts:[]};
+}
+
+function renderBreadcrumb(path){
+  const nav = document.getElementById("folderBreadcrumb");
+  if(!nav) return;
+  const {root, parts} = mediaPathParts(path);
+  nav.innerHTML = "";
+  const crumbs = [["📂 Library", mediaRoot]]
+    .concat(parts.map((part, i) => [part, `${root}/${parts.slice(0, i + 1).join("/")}`]));
+  crumbs.forEach(([label, target], i) => {
+    if(i) nav.insertAdjacentHTML("beforeend", '<span class="breadcrumb-sep">/</span>');
+    const isCurrent = i === crumbs.length - 1;
+    const el = document.createElement(isCurrent ? "span" : "button");
+    el.className = isCurrent ? "breadcrumb-item breadcrumb-current" : "breadcrumb-item";
+    el.textContent = label;
+    if(!isCurrent) el.onclick = () => { searchInput.value = ""; loadFolder(target); };
+    nav.appendChild(el);
   });
-  html += '</div>';
-  return html;
 }
 
 function navigateBack(){
   const prev = navStack.pop();
   updateContentBackBtn();
   if(!prev) return;
-  navStackSuppressNext = true; // don't re-push while restoring
+  navRestoring = true;
   if(prev.type === "home"){
     // Just go back to home/channels without re-playing anything
-    navStackSuppressNext = true;
     if(mode !== "channels") setMode("channels");
+    else stopAndShowHome();
   } else if(prev.type === "channel"){
-    if(mode !== "channels"){
-      navStackSuppressNext = true;
-      setMode("channels");
-    }
+    const switching = mode !== "channels";
+    if(switching) setMode("channels");
     if(prev.channelId){
       // loadChannels is async; wait for it to populate channelItemMap then play
       const tryPlay = (attempts=0) => {
@@ -10299,66 +10275,65 @@ function navigateBack(){
           setTimeout(() => tryPlay(attempts + 1), 300);
         }
       };
-      setTimeout(() => tryPlay(), mode !== "channels" ? 500 : 100);
+      setTimeout(() => tryPlay(), switching ? 500 : 100);
     }
   } else if(prev.type === "folder_play"){
-    if(mode !== "browse"){ navStackSuppressNext = true; setMode("browse"); }
-    // Invalidate any loadFolder started by setMode so its async stopVideo() won't
-    // increment playRequestToken and stale our reqToken below.
-    listLoadToken++;
-    const reqToken = ++playRequestToken;
-    setTimeout(() => {
-      fetch("/api/play_folder", {
-        method: "POST",
-        headers: {"Content-Type":"application/json"},
-        body: JSON.stringify({path: prev.path, play_mode: prev.playMode, token: authToken})
-      }).then(async r => {
-        if(r.status === 401){
-          let data = {}; try { data = await r.json(); } catch(_){}
-          throw new Error(data.error || "Login required for chronological checkpoints");
-        }
-        if(!r.ok) throw new Error("play_folder failed");
-        return r.json();
-      })
-        .then(d => {
-          if(reqToken !== playRequestToken) return;
-          activeSlot = d.slot;
-          currentFolderPlayPath = prev.path;
-          currentOnDemandPath = d.source_path || "";
-          setOnDemandDuration(d.duration_seconds);
-          setOnDemandPlayMode(d.play_mode || prev.playMode);
-          setOnDemandEpisodeState(d.episode_index, d.episode_total);
-          setOnDemandQueuePreview(d.queue_preview);
-          // Show player UI, hide browse dashboard
-          hideBrowseDashboard();
-          if(contentRoot) contentRoot.classList.add("playback-mode");
-          if(contentRoot) contentRoot.classList.remove("folder-prompt-mode");
-          if(contentRoot) contentRoot.classList.remove("browse-root-mode");
-          mediaStage.style.display = "flex";
-          // Populate the sidebar (the loadFolder from setMode was cancelled above)
-          currentPath = prev.path;
-          loadFolder(prev.path, true);
-          waitForSegments(d.playlist, 3, () => {
-            if(reqToken !== playRequestToken) return;
-            const title = formatDisplayPath(d.display_title || prev.path, "file");
-            pendingSubtitleTracks = d.subtitle_tracks || [];
-            playHLS(d.playlist, true, title, true, null, false, d.slot);
-          }, null, {timeoutMs: 30000, onProgress:()=>{}, onTimeout:()=>{}});
-        }).catch(err => {
-          if(reqToken !== playRequestToken) return;
-          setStatus("⚠️ " + (err && err.message ? err.message : "Could not resume queue"));
-        });
-    }, 0);
+    if(mode !== "browse") setMode("browse");
+    listLoadToken++; // drop the folder listing setMode just requested
+    resumeFolderPlayback(prev);
   } else if(prev.type === "browse"){
-    if(mode !== "browse"){ navStackSuppressNext = true; setMode("browse"); }
+    if(mode !== "browse") setMode("browse");
+    listLoadToken++;
     if(prev.section) browseActiveSection = prev.section;
     currentPath = prev.path;
-    loadFolder(prev.path);
-    // Restore scroll position after content loads
-    if(typeof prev.scrollTop !== 'undefined' && prev.scrollTop > 0){
-      setTimeout(() => setScrollTop(prev.scrollTop), 100);
-    }
+    loadFolder(prev.path).then(() => {
+      // Cards are laid out a tick after the listing arrives
+      setTimeout(() => {
+        setScrollTop(prev.scrollTop || 0);
+        if(contentRoot) contentRoot.scrollTop = prev.contentScrollTop || 0;
+      }, 150);
+    });
   }
+  navRestoring = false;
+}
+
+// Restart folder playback where it was left, keeping the same shuffle order.
+function resumeFolderPlayback(prev){
+  const requestToken = showSkeleton(null, "Loading stream...", false);
+  fetch("/api/play_folder", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({path: prev.path, play_mode: prev.playMode, token: authToken,
+                          resume_shuffle: true, seek_path: prev.file, seek_seconds: prev.seconds})
+  }).then(r => r.ok ? r.json() : Promise.reject())
+    .then(d => {
+      if(requestToken !== playRequestToken) return;
+      activeSlot = d.slot;
+      pendingOnDemand = false;
+      currentFolderPlayPath = prev.path;
+      currentOnDemandPath = d.source_path || "";
+      onDemandBaseOffsetSeconds = d.resume_seek_seconds || 0;
+      setOnDemandDuration(d.duration_seconds);
+      setOnDemandPlayMode(d.play_mode || prev.playMode);
+      setOnDemandEpisodeState(d.episode_index, d.episode_total);
+      setOnDemandQueuePreview(d.queue_preview);
+      currentPath = prev.path;
+      loadFolder(prev.path, true);
+      updateLocationHash();
+      waitForSegments(d.playlist, 3, () => {
+        if(requestToken !== playRequestToken) return;
+        const title = formatDisplayPath(d.display_title || prev.path, "file");
+        pendingSubtitleTracks = d.subtitle_tracks || [];
+        playHLS(d.playlist, true, title, true, null, false, d.slot);
+      }, requestToken, {
+        timeoutMs: 45000,
+        onProgress: (segCount, elapsedMs) => updateOnDemandLoadingProgress(segCount, 3, elapsedMs),
+        onTimeout: () => failOnDemandLoad(null, "⚠️ Stream load timed out. Try again."),
+      });
+    })
+    .catch(() => {
+      if(requestToken === playRequestToken) failOnDemandLoad(null, "⚠️ Could not resume the queue.");
+    });
 }
 
 /* ── Browse section switching (All / Shows / Movies) ────── */
@@ -10488,6 +10463,7 @@ function renderMoviesCards(items){
         loadFolder(i.path);
       } else {
         // Play .mp4 file directly
+        pushNav(currentViewState());
         const reqToken = showSkeleton(null, "Loading stream...", true);
         fetch("/api/play_file", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({path:i.path})})
           .then(r => r.ok ? r.json() : Promise.reject())
@@ -10609,13 +10585,14 @@ function triggerFolderOpen(i){
 function buildFolderPromptHTML(name, path){
   const CAT_LABELS = {
     cartoons: "🎨 Cartoons", anime: "⛩️ Anime", shows: "📺 Shows",
-    comedy: "😂 Comedy", docs: "🔬 Docs", movies: "🎬 Movies", music: "🎵 Music"
+    comedy: "😂 Comedy", docs: "🔬 Docs", movies: "🎬 Movies", music: "🎵 Music", french: "🇫🇷 French"
   };
   const cat = getBrowseCategory(name);
   const tagHTML = (cat && cat !== "all" && CAT_LABELS[cat])
     ? `<div class="folder-cat-tags"><span class="folder-cat-tag">${CAT_LABELS[cat]}</span></div>`
     : "";
   return `
+    <nav id="folderBreadcrumb" class="breadcrumb-nav" aria-label="Breadcrumb"></nav>
     <h2>📁 ${name}</h2>
     ${tagHTML}
     <p>Choose how to play videos in <strong>${name}</strong></p>
@@ -10627,6 +10604,7 @@ function buildFolderPromptHTML(name, path){
       <div id="playFolderChronoPos" class="folder-chrono-card-pos"></div>
       <div id="playFolderChronoHint" class="folder-chrono-card-next"></div>
     </div>
+    <div id="seasonChips" class="season-chips"></div>
     <div id="browseSubgrid" class="browse-subgrid">
       <p class="browse-subgrid-title">Contents</p>
       <div class="browse-cards" id="browseSubgridCards"><p class="browse-subgrid-loading">Loading...</p></div>
@@ -10635,87 +10613,79 @@ function buildFolderPromptHTML(name, path){
 }
 
 function loadFolderSubgrid(folderPath){
-  setTimeout(() => {
-    const container = document.getElementById("browseSubgridCards");
-    if(!container) return;
-    fetch(`/api/list?path=${encodeURIComponent(folderPath)}`)
-      .then(r => r.ok ? r.json() : [])
-      .then(items => {
-        const subgridEl = document.getElementById("browseSubgridCards");
-        if(!subgridEl) return;
-        subgridEl.innerHTML = "";
-        if(!items.length){
-          subgridEl.innerHTML = '<p class="browse-subgrid-loading">Nothing here.</p>';
-          return;
-        }
-        // Add ".." back card as first item
-        const parentPath = folderPath.split("/").slice(0,-1).join("/");
-        if(parentPath){
-          const grandParentPath = parentPath.split("/").slice(0,-1).join("/");
-          const parentIsMovieGenre = mediaRoots.includes(grandParentPath)
-            && getBrowseCategory(parentPath.split("/").pop()) === "movies";
-          // If the parent is one of the media roots (or a movie genre folder), go back to browse dashboard
-          const targetParent = (mediaRoots.includes(parentPath) || parentIsMovieGenre) ? mediaRoot : parentPath;
-          const backCard = document.createElement("div");
-          backCard.className = "browse-card browse-card-back";
-          const backBody = document.createElement("div");
-          backBody.className = "browse-card-body";
-          const backLabel = document.createElement("div");
-          backLabel.className = "browse-card-name";
-          backLabel.textContent = "← Back";
-          const backSub = document.createElement("div");
-          backSub.className = "browse-card-sub";
-          backSub.textContent = (targetParent === mediaRoot) ? "Library" : targetParent.split("/").pop();
-          backBody.appendChild(backLabel);
-          backBody.appendChild(backSub);
-          backCard.appendChild(backBody);
-          backCard.onclick = () => {
-            searchInput.value = "";
-            loadFolder(targetParent);
-          };
-          subgridEl.appendChild(backCard);
-        }
+  renderBreadcrumb(folderPath);
+  setTimeout(async () => {
+    const subgridEl = document.getElementById("browseSubgridCards");
+    const chipsEl = document.getElementById("seasonChips");
+    if(!subgridEl || !chipsEl) return;
+    const list_ = path => fetch(`/api/list?path=${encodeURIComponent(path)}`).then(r => r.ok ? r.json() : []).catch(() => []);
+    const {root, parts} = mediaPathParts(folderPath);
+    // Shows get season buttons and a compact episode list; movies keep cover cards.
+    const isShow = parts.length > 0 && getBrowseCategory(parts[0]) !== "movies";
+    const items = await list_(folderPath);
+    let seasons = isShow ? items.filter(i => i.type === "folder") : [];
+    if(isShow && !seasons.length && parts.length === 2){
+      seasons = (await list_(`${root}/${parts[0]}`)).filter(i => i.type === "folder");
+    }
+    if(subgridEl !== document.getElementById("browseSubgridCards")) return; // user moved on
 
-        items.forEach(i => {
-          if(i.type !== "folder" && !String(i.name || "").toLowerCase().endsWith(".mp4")) return;
-          const isFolder = i.type === "folder";
-          const card = makeBrowseCard(
-            isFolder ? i.name : (i.display_name || i.name),
-            i.path,
-            null, null,
-            () => {
-              if(isFolder){
-                searchInput.value = "";
-                loadFolder(i.path);
-              } else {
-                // Play the file — find in sidebar list or synthesize
-                const sidebarItem = [...list.querySelectorAll(".item.file")].find(el => el.dataset.filterText && el.dataset.filterText.includes(i.name));
-                if(sidebarItem) sidebarItem.click();
-                else {
-                  const reqToken = showSkeleton(null, "Loading stream...", true);
-                  fetch("/api/play_file",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({path:i.path})})
-                    .then(r=>r.ok?r.json():Promise.reject())
-                    .then(d=>{
-                      if(reqToken!==playRequestToken){pendingOnDemand=false;stopOnDemandLoadingUI();return;}
-                      activeSlot=d.slot;pendingOnDemand=false;currentOnDemandPath=d.source_path||i.path;
-                      onDemandBaseOffsetSeconds=0;setOnDemandDuration(d.duration_seconds);setOnDemandPlayMode(d.play_mode||"single");
-                      setOnDemandEpisodeState(d.episode_index,d.episode_total);setOnDemandQueuePreview(d.queue_preview);
-                      updateLocationHash();
-                      waitForSegments(d.playlist,3,()=>{
-                        if(reqToken!==playRequestToken)return;
-                        pendingSubtitleTracks = d.subtitle_tracks || [];
-                        playHLS(d.playlist,true,formatDisplayPath(d.display_title||i.path,"file"),false,null,false,d.slot);
-                      },reqToken,{timeoutMs:45000,onProgress:(sc,el)=>updateOnDemandLoadingProgress(sc,3,el),onTimeout:()=>failOnDemandLoad(null,"⚠️ Stream load timed out.")});
-                    }).catch(()=>failOnDemandLoad(null,"⚠️ Could not start file stream."));
-                }
-              }
-            },
-            isFolder
-          );
-          subgridEl.appendChild(card);
-        });
-      })
-      .catch(() => {});
+    chipsEl.innerHTML = "";
+    seasons.forEach(season => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "season-chip" + (season.path === folderPath ? " active" : "");
+      // "2015 - Rick And Morty - Season 02" reads better as just "Season 02"
+      chip.textContent = (season.name.match(/(?:season|saison|series|book)\s*\d+.*$/i) || [season.name])[0];
+      chip.onclick = () => { searchInput.value = ""; loadFolder(season.path); };
+      chipsEl.appendChild(chip);
+    });
+
+    subgridEl.innerHTML = "";
+    subgridEl.classList.toggle("episode-rows", isShow);
+    const shown = items.filter(i => (i.type === "folder" && !isShow)
+      || String(i.name || "").toLowerCase().endsWith(".mp4"));
+    if(!shown.length){
+      subgridEl.innerHTML = `<p class="browse-subgrid-loading">${seasons.length ? "Pick a season above." : "Nothing here."}</p>`;
+      return;
+    }
+    shown.forEach(i => {
+      const isFolder = i.type === "folder";
+      const card = makeBrowseCard(
+        isFolder ? i.name : (i.display_name || i.name),
+        i.path,
+        null, null,
+        () => {
+          if(isFolder){
+            searchInput.value = "";
+            loadFolder(i.path);
+          } else {
+            // Play the file — find in sidebar list or synthesize
+            const sidebarItem = [...list.querySelectorAll(".item.file")].find(el => el.dataset.filterText && el.dataset.filterText.includes(i.name));
+            if(sidebarItem) sidebarItem.click();
+            else {
+              pushNav(currentViewState());
+              const reqToken = showSkeleton(null, "Loading stream...", true);
+              fetch("/api/play_file",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({path:i.path})})
+                .then(r=>r.ok?r.json():Promise.reject())
+                .then(d=>{
+                  if(reqToken!==playRequestToken){pendingOnDemand=false;stopOnDemandLoadingUI();return;}
+                  activeSlot=d.slot;pendingOnDemand=false;currentOnDemandPath=d.source_path||i.path;
+                  onDemandBaseOffsetSeconds=0;setOnDemandDuration(d.duration_seconds);setOnDemandPlayMode(d.play_mode||"single");
+                  setOnDemandEpisodeState(d.episode_index,d.episode_total);setOnDemandQueuePreview(d.queue_preview);
+                  updateLocationHash();
+                  waitForSegments(d.playlist,3,()=>{
+                    if(reqToken!==playRequestToken)return;
+                    pendingSubtitleTracks = d.subtitle_tracks || [];
+                    playHLS(d.playlist,true,formatDisplayPath(d.display_title||i.path,"file"),false,null,false,d.slot);
+                  },reqToken,{timeoutMs:45000,onProgress:(sc,el)=>updateOnDemandLoadingProgress(sc,3,el),onTimeout:()=>failOnDemandLoad(null,"⚠️ Stream load timed out.")});
+                }).catch(()=>failOnDemandLoad(null,"⚠️ Could not start file stream."));
+            }
+          }
+        },
+        isFolder
+      );
+      subgridEl.appendChild(card);
+    });
   }, 0);
 }
 
@@ -10741,6 +10711,7 @@ function wireUpFolderPlayButtons(i, chronoPath){
     }
     const effectivePath = playMode === "chronological" ? (chronoPath || i.path) : i.path;
     const sidebarItem = [...list.querySelectorAll(".item.folder")].find(el => el.textContent === i.name) || null;
+    pushNav(currentViewState());
     const requestToken = showSkeleton(sidebarItem, "Loading stream...", true);
     fetch("/api/play_folder",{
       method:"POST",
@@ -10767,9 +10738,6 @@ function wireUpFolderPlayButtons(i, chronoPath){
       activeSlot = d.slot;
       pendingOnDemand = false;
       currentOnDemandPath = d.source_path || "";
-      // Save where we were browsing so back button can return to it
-      const scrollPos = getScrollTop();
-      pushNav({type:"browse", path:currentPath, section:browseActiveSection, scrollTop:scrollPos});
       currentFolderPlayPath = effectivePath;
       onDemandBaseOffsetSeconds = d.resume_seek_seconds > 0 ? d.resume_seek_seconds : 0;
       setOnDemandDuration(d.duration_seconds);
@@ -10815,12 +10783,11 @@ function wireUpFolderPlayButtons(i, chronoPath){
 function loadFolder(path, sidebarOnly = false){
   // Push previous location before navigating to a new folder
   if(!sidebarOnly && mode === "browse" && path !== currentPath && currentPath){
-    const scrollPos = getScrollTop();
-    pushNav({type:"browse", path:currentPath, section:browseActiveSection, scrollTop:scrollPos});
+    pushNav(currentViewState());
   }
   if(!sidebarOnly) currentPath = path;
   const token = listLoadToken;
-  fetch(`/api/list?path=${encodeURIComponent(path)}`)
+  return fetch(`/api/list?path=${encodeURIComponent(path)}`)
     .then(r=>r.json())
     .then(items=>{
       if(mode !== "browse" || token !== listLoadToken) return;
@@ -10832,24 +10799,9 @@ function loadFolder(path, sidebarOnly = false){
         homeText.style.display="none";
         stopVideo();
         if(isRoot){
-          // Reset breadcrumb at root
-          browseBreadcrumb = [];
-          const breadcrumbContainer = document.getElementById("browseBreadcrumb");
-          if(breadcrumbContainer) breadcrumbContainer.innerHTML = "";
           loadBrowseDashboard(items);
         } else {
           hideBrowseDashboard();
-          // Update breadcrumb for subfolder
-          const pathParts = path.split("/").filter(p => p);
-          const rootParts = mediaRoot.split("/").filter(p => p).length;
-          browseBreadcrumb = pathParts.slice(rootParts).map((part, idx) => {
-            const fullPath = "/" + pathParts.slice(0, rootParts + idx + 1).join("/");
-            return { label: part, path: fullPath };
-          });
-          const breadcrumbContainer = document.getElementById("browseBreadcrumb");
-          if(breadcrumbContainer && browseBreadcrumb.length > 0){
-            breadcrumbContainer.innerHTML = buildBreadcrumbHTML(browseBreadcrumb, browseActiveSection);
-          }
         }
       }
 
@@ -10920,6 +10872,7 @@ function loadFolder(path, sidebarOnly = false){
         } else {
           div.onclick=()=>{
             setSelectedBrowseItem(div);
+            pushNav(currentViewState());
             const requestToken = showSkeleton(div, "Loading stream...", true);
             fetch("/api/play_file",{
               method:"POST",
@@ -10946,9 +10899,6 @@ function loadFolder(path, sidebarOnly = false){
               activeSlot = d.slot;
               pendingOnDemand = false;
               currentOnDemandPath = d.source_path || i.path;
-              // Push current browse location so back button can return
-              const scrollPos = getScrollTop();
-              pushNav({type:"browse", path:currentPath, section:browseActiveSection, scrollTop:scrollPos});
               onDemandBaseOffsetSeconds = 0;
               setOnDemandDuration(d.duration_seconds);
               setOnDemandPlayMode(d.play_mode || "single");
@@ -11128,10 +11078,13 @@ function applyRestoreState(){
     listLoadToken++;
     const sidebarItem = null;
     const requestToken = showSkeleton(sidebarItem, "Restoring playback...", false);
+    let saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem("od_resume_pos") || "null"); } catch(_){}
     fetch("/api/play_folder",{
       method:"POST",
       headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({path: state.path, play_mode: state.playMode, token: authToken})
+      body: JSON.stringify({path: state.path, play_mode: state.playMode, token: authToken,
+                            resume_shuffle: true, seek_path: saved && saved.path, seek_seconds: saved && saved.pos})
     })
     .then(r=>{ if(!r.ok) throw new Error(); return r.json(); })
     .then(d=>{
@@ -11140,7 +11093,7 @@ function applyRestoreState(){
       pendingOnDemand=false;
       currentOnDemandPath = d.source_path || "";
       currentFolderPlayPath = state.path;
-      onDemandBaseOffsetSeconds=0;
+      onDemandBaseOffsetSeconds=d.resume_seek_seconds || 0;
       setOnDemandDuration(d.duration_seconds);
       setOnDemandPlayMode(d.play_mode || state.playMode || "shuffle");
       setOnDemandEpisodeState(d.episode_index,d.episode_total);

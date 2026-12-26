@@ -1,5 +1,25 @@
 # MAXISTREAMS Patch Notes
 
+## v2.3.0 - Watch Time, Better Browse & 2048
+**Release: December 2026**
+
+### ✨ New Features
+- **2048** — Play it from the 🎮 button, with a top 5 leaderboard and swipe support
+- **Watch time leaderboard** and **library stats** on the home page
+- **Patch notes by email** — Opt in from your account menu
+- **Season buttons and breadcrumbs** on show pages
+- **Fullscreen chat pop-ups**, picture-in-picture, and series info under the player
+- **New channels** — French Classics, French and Holiday movies, Hip Hop / French / Pop, Rock & Electro / Concerts music videos
+
+### 🐛 Fixes
+- Episode titles that start with a number are no longer mistaken for episode ranges
+- Subtitles stay in sync after skipping
+- Back returns to the same shuffle, at the same spot
+- Cover art shows whole posters and loads from the top down
+- Seinfeld, Tulsa King and more added to channels
+
+---
+
 ## v2.2.0 - Snake Game, Viewer Counts & Polish
 **Release: April 2026**
 

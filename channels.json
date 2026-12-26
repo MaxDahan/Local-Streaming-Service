@@ -2,7 +2,7 @@
   {
     "name": "Cartoons",
     "id": "cartoons",
-    "folders": ["12 oz. Mouse", "Adventure Time", "Amazing World Of Gumball", "American Dad", "Aqua Teen Hunger Force", "Archer", "Avatar The Last Airbender", "Beavis and Butthead", "Ben 10", "Bobs Burgers", "Bravest Warriors", "Chowder", "Daria", "Dexters Laboratory", "Ed Edd n Eddy", "Fairly OddParents", "Family Guy", "Flapjack", "Futurama", "Gravity Falls", "Home Movies", "Invader Zim", "Midnight Gospel", "Moral Orel", "Over The Garden Wall", "Powerpuff Girls", "Regular Show", "Rick and Morty", "Robot Chicken", "Rockos Modern Life", "Rugrats", "Samurai Jack", "Shivering Truth", "Smiling Friends", "Solar Opposites", "South Park", "Space Ghost Coast To Coast", "Spongebob Squarepants", "Steven Universe", "Teen Titans", "The Boondocks", "The Simpsons"],
+    "folders": ["12 oz. Mouse", "Adventure Time", "Amazing World Of Gumball", "American Dad", "Aqua Teen Hunger Force", "Archer", "Avatar The Last Airbender", "Beavis and Butthead", "Ben 10", "Bobs Burgers", "Bravest Warriors", "Chowder", "Daria", "Dexters Laboratory", "Ed Edd n Eddy", "Fairly OddParents", "Family Guy", "Flapjack", "Futurama", "Gravity Falls", "Home Movies", "Invader Zim", "Midnight Gospel", "Moral Orel", "Over The Garden Wall", "Powerpuff Girls", "Regular Show", "Rick and Morty", "Robot Chicken", "Rockos Modern Life", "Rugrats", "Samurai Jack", "Shaun The Sheep", "Shivering Truth", "Smiling Friends", "Solar Opposites", "South Park", "Space Ghost Coast To Coast", "Spongebob Squarepants", "Steven Universe", "Teen Titans", "The Boondocks", "The Simpsons"],
     "subChannels": [
       {
         "name": "Adult Cartoons",
@@ -18,7 +18,7 @@
       {
         "name": "Kids Cartoons",
         "id": "kids-cartoons",
-        "folders": ["A Pup Named Scooby-Doo", "Aaahh Real Monsters", "Adventure Time", "Amazing World Of Gumball", "Animaniacs", "Avatar The Last Airbender", "Back To The Future", "Be Cool Scooby-Doo", "Ben 10", "Bill and Teds Excellent Adventures", "CatDog", "Chowder", "Codename Kids Next Door", "Courage The Cowardly Dog", "Danny Phantom", "Dexters Laboratory", "DuckTales", "Ed Edd n Eddy", "El Tigre", "Fairly OddParents", "Fantastic Four", "Flapjack", "Gravity Falls", "He-Man", "Hey Arnold", "Hilda", "Invader Zim", "Kung-Fu Panda", "MAD", "Ninjago", "Over The Garden Wall", "Phineas and Ferb", "Pinky and the Brain", "Planet Sheen", "Pokemon", "Powerpuff Girls", "Regular Show", "Ren and Stimpy", "Robotomy", "Rockos Modern Life", "Rugrats", "Samurai Jack", "Scooby Doo Mystery Incorporated", "Scooby-Doo Where Are You", "Snoopy In Space", "Spongebob Squarepants", "Star Wars Clone Wars", "Star Wars The Clone Wars", "Steven Universe", "Teen Titans", "Teen Titans Go", "Teenage Mutant Ninja Turtles", "The 13 Ghosts of Scooby-Doo", "The Batman", "The Grim Adventures of Billy and Mandy", "The New Scooby-Doo", "Thundercats", "Voltron"],
+        "folders": ["A Pup Named Scooby-Doo", "Aaahh Real Monsters", "Adventure Time", "Amazing World Of Gumball", "Animaniacs", "Avatar The Last Airbender", "Back To The Future", "Be Cool Scooby-Doo", "Ben 10", "Bill and Teds Excellent Adventures", "CatDog", "Chowder", "Codename Kids Next Door", "Courage The Cowardly Dog", "Danny Phantom", "Dexters Laboratory", "DuckTales", "Ed Edd n Eddy", "El Tigre", "Fairly OddParents", "Fantastic Four", "Flapjack", "Gravity Falls", "He-Man", "Hey Arnold", "Hilda", "Invader Zim", "Kung-Fu Panda", "MAD", "Ninjago", "Over The Garden Wall", "Phineas and Ferb", "Pinky and the Brain", "Planet Sheen", "Pokemon", "Powerpuff Girls", "Regular Show", "Ren and Stimpy", "Robotomy", "Rockos Modern Life", "Rugrats", "Samurai Jack", "Scooby Doo Mystery Incorporated", "Scooby-Doo Where Are You", "Shaun The Sheep", "Snoopy In Space", "Spongebob Squarepants", "Star Wars Clone Wars", "Star Wars The Clone Wars", "Steven Universe", "Teen Titans", "Teen Titans Go", "Teenage Mutant Ninja Turtles", "The 13 Ghosts of Scooby-Doo", "The Batman", "The Grim Adventures of Billy and Mandy", "The New Scooby-Doo", "Thundercats", "Voltron"],
         "subChannels": [
           {"name": "Cartoon Network", "id": "cn-ch", "folders": ["Adventure Time", "Amazing World Of Gumball", "Ben 10", "Chowder", "Codename Kids Next Door", "Courage The Cowardly Dog", "Dexters Laboratory", "Ed Edd n Eddy", "Flapjack", "MAD", "Ninjago", "Over The Garden Wall", "Powerpuff Girls", "Regular Show", "Robotomy", "Samurai Jack", "Star Wars Clone Wars", "Steven Universe", "Teen Titans", "Teen Titans Go", "The Batman", "The Grim Adventures of Billy and Mandy"]},
           {"name": "Nickelodeon",     "id": "nick-ch", "folders": ["Aaahh Real Monsters", "Angry Beavers", "Avatar The Last Airbender", "CatDog", "Danny Phantom", "El Tigre", "Fairly OddParents", "Hey Arnold", "Invader Zim", "Planet Sheen", "Rockos Modern Life", "Rugrats", "Spongebob Squarepants"]},
@@ -38,27 +38,29 @@
   {
     "name": "Sitcoms",
     "id": "sitcoms",
-    "folders": ["Arrested Development", "Better Off Ted", "Brooklyn Nine-Nine", "Community", "How I Met Your Mother", "Mac Miller Show", "Malcolm In The Middle", "Modern Family", "My Name Is Earl", "New Girl", "That 70s Show", "The Office", "Trailer Park Boys"]
+    "folders": ["Arrested Development", "Better Off Ted", "Brooklyn Nine-Nine", "Community", "How I Met Your Mother", "Mac Miller Show", "Malcolm In The Middle", "Modern Family", "My Name Is Earl", "New Girl", "Seinfeld", "That 70s Show", "The Office", "Trailer Park Boys", "Tulsa King"]
   },
   {
     "name": "Comedy",
     "id": "comedy",
-    "folders": ["Chappelles Show", "Detroiters", "I Think You Should Leave", "Its Always Sunny", "Jackass", "Key and Peele", "Letterkenny", "Loiter Squad", "Mr. Show", "Portlandia", "The Eric Andre Show", "The Whitest Kids U Know", "Top Gear", "Workaholics", "You Laugh You Lose"]
+    "folders": ["Chappelles Show", "Coluche", "Detroiters", "I Think You Should Leave", "Its Always Sunny", "Jackass", "Key and Peele", "Letterkenny", "Loiter Squad", "Mr. Show", "Portlandia", "The Eric Andre Show", "The Whitest Kids U Know", "Top Gear", "Workaholics", "You Laugh You Lose"]
   },
   {
     "name": "Documentaries",
     "id": "documentaries",
-    "folders": ["Ancient Aliens", "BBC - Planet Earth", "Brain Games", "Brave Wilderness", "Cosmos A Personal Voyage", "Cosmos A Spacetime Odyssey", "Frozen Planet", "How Its Made", "How The Universe Works", "Kurzesagst", "Life In Cold Blood", "Mind Field", "Mythbusters", "Planet Earth III", "The Blue Planet", "Through The Wormhole", "Vsauce"],
+    "folders": ["Ancient Aliens", "Anthony Bourdain Parts Unknown", "BBC - Planet Earth", "Brain Games", "Brave Wilderness", "Cosmos A Personal Voyage", "Cosmos A Spacetime Odyssey", "Cousteau", "Frozen Planet", "Great White Odyssey", "How Its Made", "How The Universe Works", "Into Alaska", "Kurzesagst", "Life In Cold Blood", "Life Story", "Mind Field", "Mythbusters", "Planet Earth III", "The Blue Planet", "Through The Wormhole", "Vsauce"],
     "subChannels": [
-      {"name": "Nature & Planet", "id": "docs-nature-ch", "folders": ["BBC - Planet Earth", "Brave Wilderness", "Frozen Planet", "Life In Cold Blood", "Planet Earth III", "The Blue Planet"]},
+      {"name": "Nature & Planet", "id": "docs-nature-ch", "folders": ["BBC - Planet Earth", "Brave Wilderness", "Cousteau", "Frozen Planet", "Great White Odyssey", "Into Alaska", "Life In Cold Blood", "Life Story", "Planet Earth III", "The Blue Planet"]},
       {"name": "Science & Space", "id": "docs-science-ch", "folders": ["Ancient Aliens", "Brain Games", "Cosmos A Personal Voyage", "Cosmos A Spacetime Odyssey", "How Its Made", "How The Universe Works", "Kurzesagst", "Mind Field", "Mythbusters", "Through The Wormhole", "Vsauce"]}
     ]
   },
   {
     "name": "Movies",
     "id": "movies",
-    "folders": ["Movies", "Movies - 420", "Movies - Action", "Movies - Anime", "Movies - Comedy", "Movies - Crime", "Movies - Documentaries", "Movies - Horror", "Movies - Kids", "Movies - Sci-Fi", "Movies - Western", "Trailers"],
+    "folders": ["Movies", "Movies - 420", "Movies - Action", "Movies - Anime", "Movies - Comedy", "Movies - Crime", "Movies - Documentaries", "Movies - French", "Movies - Holiday", "Movies - Horror", "Movies - Kids", "Movies - Sci-Fi", "Movies - Western", "Trailers"],
     "subChannels": [
+      {"name": "French",   "id": "movies-french-ch", "folders": ["Movies - French"]},
+      {"name": "Holiday",  "id": "movies-holiday-ch", "folders": ["Movies - Holiday"]},
       {"name": "Action",   "id": "movies-action-ch", "folders": ["Movies - Action"]},
       {"name": "Comedy",   "id": "movies-comedy-ch", "folders": ["Movies - Comedy"]},
       {"name": "Horror",   "id": "movies-horror-ch", "folders": ["Movies - Horror"]},
@@ -73,7 +75,12 @@
   {
     "name": "Oldschool Cartoons",
     "id": "oldschool-cartoons",
-    "folders": ["Animaniacs", "Angry Beavers", "Betty Boop", "Bugs Bunny", "Donald Duck", "Felix The Cat", "He-Man", "Looney Tunes", "Popeye", "Return to the Planet of the Apes", "The Flintstones", "The Jetsons", "The Transformers", "Thundercats", "Tom and Jerry", "Vintage Cartoons", "Voltron", "Woody Woodpecker"]
+    "folders": ["Animaniacs", "Angry Beavers", "Betty Boop", "Bugs Bunny", "Donald Duck", "Felix The Cat", "He-Man", "Looney Tunes", "Pink Panther", "Popeye", "Return to the Planet of the Apes", "The Flintstones", "The Jetsons", "The Transformers", "Thundercats", "Tom and Jerry", "Vintage Cartoons", "Voltron", "Woody Woodpecker"]
+  },
+  {
+    "name": "French Classics",
+    "id": "french-classics",
+    "folders": ["Babar", "Barbapapa", "Bonne Nuit Les Petits", "Capitaine Flam", "Charlie and Lola", "Il Etait Une Fois L Homme", "Il Etait Une Fois La Vie", "L Ile Aux Enfants", "Les Shadoks", "Maya The Bee", "Oui Oui", "Picsou", "San Ku Kai", "Tchoupi"]
   },
   {
     "name": "YouTube",
@@ -88,47 +95,33 @@
   {
     "name": "Music Videos",
     "id": "music-videos",
-    "folders": ["Music-Videos"],
+    "folders": ["Music-Videos", "Concerts"],
+    "exclude": "^converted/",
     "subChannels": [
-      {
-        "name": "By Artist",
-        "id": "music-videos-artist-ch",
-        "folders": ["Music-Videos"]
-      },
-      {
-        "name": "Pop",
-        "id": "music-videos-pop-ch",
-        "folders": ["Music-Videos"]
-      },
-      {
-        "name": "Rock",
-        "id": "music-videos-rock-ch",
-        "folders": ["Music-Videos"]
-      },
       {
         "name": "Hip Hop",
         "id": "music-videos-hiphop-ch",
-        "folders": ["Music-Videos"]
+        "folders": ["Music-Videos"],
+        "exclude": "^converted/",
+        "match": "young thug|travis ?scott|travi\\$|a\\$ap|asap|babytron|yeat|playboi|future|kid[ -]cudi|lil |kodak|childish|gunna|dababy|migos|metro boomin|juice wrld|jackboys|ski mask|eminem|2 chainz|50 cent|ab-soul|babyface ray|bladee|bobby shmurda|busta|ca\\$h out|cash cobain|comethazine|cordae|creepin|denzel curry|destroy lonely|don toliver|famous dex|ferg|floor seats|gang starr|ice cube|ice spice|isaiah rashad|jay rock|jay-z|j\\.i\\.d|\\<jid\\>|kankan|ken carson|latto|ll cool j|mach[- ']|madeintyo|mustard|\\<nav\\>|nle choppa|offset|outkast|pluto|post malone|rich gang|rich the kid|rob \\$tone|sahbabii|schoolboy|sheck wes|slowthai|snoop|southside|takeoff|tha god fahim|that guy|thblkgd|t\\.i\\.|trippie|unfoonk|vince staples|warren g|wiz khalifa|yak gotti|\\<yg\\>|\\<yt\\>|yung |1900rugrat|asake|nigo|got rich|gët busy|lët ya know|fukit|on tha line|u should know|brand new guy|big cheeko|\\<raf\\>|feël no wayz"
       },
       {
-        "name": "Electronic",
-        "id": "music-videos-electronic-ch",
-        "folders": ["Music-Videos"]
+        "name": "French",
+        "id": "music-videos-french-ch",
+        "folders": ["Music-Videos"],
+        "exclude": "^converted/",
+        "match": "calogero|souchon|voulzy|goldman|de palmas|axelbauer|zazie|anaïs|damso|stromae|catherine ringer|marc lavoine|johnny hallyday|raphael|ensemble - c|helmut fritz|ilona|indochine|isabelle adjani|jenifer|^lorie|manu chao|mouchwa|^m - |pascal obispo|star academy|vanessa paradis"
       },
       {
-        "name": "Indie",
-        "id": "music-videos-indie-ch",
-        "folders": ["Music-Videos"]
+        "name": "Pop, Rock & Electro",
+        "id": "music-videos-pop-ch",
+        "folders": ["Music-Videos"],
+        "exclude": "^converted/|young thug|travis ?scott|travi\\$|a\\$ap|asap|babytron|yeat|playboi|future|kid[ -]cudi|lil |kodak|childish|gunna|dababy|migos|metro boomin|juice wrld|jackboys|ski mask|eminem|2 chainz|50 cent|ab-soul|babyface ray|bladee|bobby shmurda|busta|ca\\$h out|cash cobain|comethazine|cordae|creepin|denzel curry|destroy lonely|don toliver|famous dex|ferg|floor seats|gang starr|ice cube|ice spice|isaiah rashad|jay rock|jay-z|j\\.i\\.d|\\<jid\\>|kankan|ken carson|latto|ll cool j|mach[- ']|madeintyo|mustard|\\<nav\\>|nle choppa|offset|outkast|pluto|post malone|rich gang|rich the kid|rob \\$tone|sahbabii|schoolboy|sheck wes|slowthai|snoop|southside|takeoff|tha god fahim|that guy|thblkgd|t\\.i\\.|trippie|unfoonk|vince staples|warren g|wiz khalifa|yak gotti|\\<yg\\>|\\<yt\\>|yung |1900rugrat|asake|nigo|got rich|gët busy|lët ya know|fukit|on tha line|u should know|brand new guy|big cheeko|\\<raf\\>|feël no wayz|calogero|souchon|voulzy|goldman|de palmas|axelbauer|zazie|anaïs|damso|stromae|catherine ringer|marc lavoine|johnny hallyday|raphael|ensemble - c|helmut fritz|ilona|indochine|isabelle adjani|jenifer|^lorie|manu chao|mouchwa|^m - |pascal obispo|star academy|vanessa paradis"
       },
       {
-        "name": "Metal",
-        "id": "music-videos-metal-ch",
-        "folders": ["Music-Videos"]
-      },
-      {
-        "name": "Alternative",
-        "id": "music-videos-alt-ch",
-        "folders": ["Music-Videos"]
+        "name": "Concerts",
+        "id": "music-videos-concerts-ch",
+        "folders": ["Concerts"]
       }
     ]
   },
