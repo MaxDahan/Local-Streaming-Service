@@ -8,6 +8,8 @@
 - **Watch time leaderboard** and **library stats** on the home page
 - **Patch notes by email** — Opt in from your account menu
 - **Season buttons and breadcrumbs** on show pages
+- **Browse views** — Switch between posters, squares and a text list
+- **Hide or show library stats** on the home page
 - **Fullscreen chat pop-ups**, picture-in-picture, and series info under the player
 - **New channels** — French Classics, French and Holiday movies, Hip Hop / French / Pop, Rock & Electro / Concerts music videos
 
