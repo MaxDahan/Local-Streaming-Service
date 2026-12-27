@@ -398,6 +398,12 @@ WATCH_TIME_PATH = os.path.join(BASE_DIR, "output", "watch_time.json")
 WATCH_TIME_DATA = {"global_watch_time_seconds": 0, "per_user_watch_time": {}}
 WATCH_TIME_LAST_REPORT = {}
 
+# Episode play counts: {file: {user_key: plays}}
+PLAY_COUNTS_LOCK = Lock()
+PLAY_COUNTS_PATH = os.path.join(BASE_DIR, "output", "play_counts.json")
+PLAY_COUNTS = {}
+PLAY_LAST_COUNTED = {}
+
 # Library statistics. Bitrate, length and languages need ffprobe on every file,
 # so a background thread fills them in and remembers results between restarts.
 MEDIA_PROBE_PATH = os.path.join(BASE_DIR, "output", "media_probe.json")
@@ -604,6 +610,51 @@ def backfill_watch_time():
             print(f"⏱️ Watch time backfill: {username} {tracked / 3600:.1f}h → {total / 3600:.1f}h")
         WATCH_TIME_DATA["backfilled"] = True
     save_watch_time()
+
+
+def load_play_counts():
+    global PLAY_COUNTS
+    try:
+        with open(PLAY_COUNTS_PATH, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, json.JSONDecodeError):
+        data = {}
+    PLAY_COUNTS = data if isinstance(data, dict) else {}
+
+
+def save_play_counts():
+    with PLAY_COUNTS_LOCK:
+        try:
+            os.makedirs(os.path.dirname(PLAY_COUNTS_PATH), exist_ok=True)
+            write_json_atomic(PLAY_COUNTS_PATH, PLAY_COUNTS)
+        except OSError as e:
+            print(f"⚠️ Failed to save play counts: {e}")
+
+
+def record_play(path, user_key, ip, duration_seconds=None):
+    """Count one play of a file. Guests are pooled under an empty user key."""
+    file_key = normalize_folder_key(path)
+    viewer = (user_key or f"ip:{ip}", file_key)
+    now = time.monotonic()
+    with PLAY_COUNTS_LOCK:
+        # A refresh or a second tab within the video's own length is the same viewing
+        last = PLAY_LAST_COUNTED.get(viewer)
+        if last is not None and now - last < max(60, duration_seconds or 0):
+            return False
+        PLAY_LAST_COUNTED[viewer] = now
+        counts = PLAY_COUNTS.setdefault(file_key, {})
+        counts[user_key or ""] = counts.get(user_key or "", 0) + 1
+    save_play_counts()
+    return True
+
+
+def get_play_counts(user_key=None):
+    """Map each played file's absolute path to [everyone's plays, this user's plays]."""
+    with PLAY_COUNTS_LOCK:
+        return {
+            os.path.join(BASE_DIR, file_key): [sum(counts.values()), counts.get(user_key, 0) if user_key else 0]
+            for file_key, counts in PLAY_COUNTS.items()
+        }
 
 
 def get_watch_time_leaderboard(limit=5):
@@ -953,6 +1004,12 @@ def move_user_data(old_key, old_name, new_key, new_name):
         if old_name in per_user:
             per_user[new_name] = per_user.pop(old_name)
     save_watch_time()
+
+    with PLAY_COUNTS_LOCK:
+        for counts in PLAY_COUNTS.values():
+            if old_key in counts:
+                counts[new_key] = counts.pop(old_key)
+    save_play_counts()
 
     old_identity, new_identity = f"user:{old_key}", f"user:{new_key}"
     old_prefix = make_resume_map_key("", old_identity)
@@ -2562,6 +2619,16 @@ class Handler(SimpleHTTPRequestHandler):
             self.wfile.write(json.dumps({"users": rows}).encode())
             return
         
+        if parsed.path == "/api/plays":
+            token = str(parse_qs(parsed.query).get("token", [""])[0]).strip()
+            user_key, _ = auth_get_user_by_token(token)
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(json.dumps(get_play_counts(user_key)).encode())
+            return
+
         if parsed.path == "/api/watch_time/leaderboard":
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
@@ -3491,6 +3558,27 @@ class Handler(SimpleHTTPRequestHandler):
             body = json.loads(raw_body)
         except json.JSONDecodeError:
             self.send_error(400)
+            return
+
+        if self.path == "/api/plays/add":
+            ip = self.client_address[0]
+            try:
+                slot = int(body.get("slot"))
+            except (TypeError, ValueError):
+                slot = None
+            session_info = sessions.get(slot)
+            current_file = session_info.get("current_file") if session_info else None
+            # Only what this viewer is streaming right now can be counted
+            if (not current_file or session_info.get("ip") != ip
+                    or body.get("path") != os.path.relpath(current_file, BASE_DIR)):
+                self.send_error(409)
+                return
+            user_key, _ = auth_get_user_by_token(str(body.get("token") or "").strip())
+            counted = record_play(current_file, user_key, ip, session_info.get("duration_seconds"))
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({"ok": True, "counted": counted}).encode())
             return
 
         if self.path == "/api/auth/register":
@@ -4617,6 +4705,7 @@ if __name__ == "__main__":
     load_snake_scores()
     load_watch_time()
     backfill_watch_time()
+    load_play_counts()
     # Re-sync global blunt count from per-user hits to fix any historical drift
     with AUTH_LOCK:
         _user_hit_total = sum(

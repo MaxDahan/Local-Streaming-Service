@@ -9,6 +9,12 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 BASE_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 CHANNEL="$1"
 
+# A second copy would write over the same playlist and segments
+if pgrep -f "start_stream_logic\.sh $CHANNEL\$" > /dev/null; then
+  echo "⏭️ Channel $CHANNEL is already running"
+  exit 0
+fi
+
 mkdir -p "$BASE_DIR/channels/$CHANNEL/output"
 
 # Use 'bash' explicitly to avoid nohup direct-exec permission issues

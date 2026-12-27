@@ -48,29 +48,12 @@
   {
     "name": "Documentaries",
     "id": "documentaries",
-    "folders": ["Ancient Aliens", "Anthony Bourdain Parts Unknown", "BBC - Planet Earth", "Brain Games", "Brave Wilderness", "Cosmos A Personal Voyage", "Cosmos A Spacetime Odyssey", "Cousteau", "Frozen Planet", "Great White Odyssey", "How Its Made", "How The Universe Works", "Into Alaska", "Kurzesagst", "Life In Cold Blood", "Life Story", "Mind Field", "Mythbusters", "Planet Earth III", "The Blue Planet", "Through The Wormhole", "Vsauce"],
-    "subChannels": [
-      {"name": "Nature & Planet", "id": "docs-nature-ch", "folders": ["BBC - Planet Earth", "Brave Wilderness", "Cousteau", "Frozen Planet", "Great White Odyssey", "Into Alaska", "Life In Cold Blood", "Life Story", "Planet Earth III", "The Blue Planet"]},
-      {"name": "Science & Space", "id": "docs-science-ch", "folders": ["Ancient Aliens", "Brain Games", "Cosmos A Personal Voyage", "Cosmos A Spacetime Odyssey", "How Its Made", "How The Universe Works", "Kurzesagst", "Mind Field", "Mythbusters", "Through The Wormhole", "Vsauce"]}
-    ]
+    "folders": ["Ancient Aliens", "Anthony Bourdain Parts Unknown", "BBC - Planet Earth", "Brain Games", "Brave Wilderness", "Cosmos A Personal Voyage", "Cosmos A Spacetime Odyssey", "Cousteau", "Frozen Planet", "Great White Odyssey", "How Its Made", "How The Universe Works", "Into Alaska", "Kurzesagst", "Life In Cold Blood", "Life Story", "Mind Field", "Mythbusters", "Planet Earth III", "The Blue Planet", "Through The Wormhole", "Vsauce"]
   },
   {
     "name": "Movies",
     "id": "movies",
-    "folders": ["Movies", "Movies - 420", "Movies - Action", "Movies - Anime", "Movies - Comedy", "Movies - Crime", "Movies - Documentaries", "Movies - French", "Movies - Holiday", "Movies - Horror", "Movies - Kids", "Movies - Sci-Fi", "Movies - Western", "Trailers"],
-    "subChannels": [
-      {"name": "French",   "id": "movies-french-ch", "folders": ["Movies - French"]},
-      {"name": "Holiday",  "id": "movies-holiday-ch", "folders": ["Movies - Holiday"]},
-      {"name": "Action",   "id": "movies-action-ch", "folders": ["Movies - Action"]},
-      {"name": "Comedy",   "id": "movies-comedy-ch", "folders": ["Movies - Comedy"]},
-      {"name": "Horror",   "id": "movies-horror-ch", "folders": ["Movies - Horror"]},
-      {"name": "Sci-Fi",   "id": "movies-scifi-ch", "folders": ["Movies - Sci-Fi"]},
-      {"name": "Crime",    "id": "movies-crime-ch", "folders": ["Movies - Crime"]},
-      {"name": "Kids",     "id": "movies-kids-ch", "folders": ["Movies - Kids"]},
-      {"name": "Western",  "id": "movies-western-ch", "folders": ["Movies - Western"]},
-      {"name": "Anime",    "id": "movies-anime-ch", "folders": ["Movies - Anime"]},
-      {"name": "420",      "id": "movies-420-ch", "folders": ["Movies - 420"]}
-    ]
+    "folders": ["Movies", "Movies - 420", "Movies - Action", "Movies - Anime", "Movies - Comedy", "Movies - Crime", "Movies - Documentaries", "Movies - French", "Movies - Holiday", "Movies - Horror", "Movies - Kids", "Movies - Sci-Fi", "Movies - Western", "Trailers"]
   },
   {
     "name": "Oldschool Cartoons",

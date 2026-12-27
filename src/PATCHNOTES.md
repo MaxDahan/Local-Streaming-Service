@@ -1,5 +1,23 @@
 # MAXISTREAMS Patch Notes
 
+## v2.4.0 - Play Counts & Endless 2048
+**Release: December 2026**
+
+### ✨ New Features
+- **Episode play counts** — Browse shows how often each episode has been played, and how many of those plays were yours. Counting starts now; a play needs a minute of viewing
+- **2048 keeps going** — Reaching the 2048 tile no longer ends the game
+
+### 🖥️ Changes
+- **Movies and Documentaries** are now one channel each, without sub-channels. Every title still plays, and Browse is unchanged
+- The **Undo** button has been removed from 2048
+
+### 🐛 Fixes
+- Channels no longer buffer and freeze from being started twice
+- 2048 scores save as you play, not only on New Game or close
+- Your unfinished 2048 board is still there when you come back
+
+---
+
 ## v2.3.0 - Watch Time, Better Browse & 2048
 **Release: December 2026**
 

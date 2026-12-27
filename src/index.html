@@ -2175,6 +2175,8 @@ kbd { background:var(--kbd-bg); border:1px solid var(--kbd-border); border-botto
   60% { transform:scale(1.18); opacity:1; }
 }
 @keyframes game2048-vanish { to { opacity:0; } }
+/* Tiles past 2048; the per-value colours below take precedence */
+.game2048-tile .game2048-face { background:linear-gradient(135deg, #3a3a4f, #14141c); font-size:clamp(13px,4.4vw,21px); box-shadow:0 0 14px #b388ff; }
 .game2048-tile[data-value="2"] .game2048-face { background:#f4ead9; color:#5c5248; text-shadow:none; }
 .game2048-tile[data-value="4"] .game2048-face { background:#ffd966; color:#5c4a12; text-shadow:none; }
 .game2048-tile[data-value="8"] .game2048-face { background:#ff9f43; }
@@ -3584,14 +3586,13 @@ window.coverLoader = (() => {
       <h3 class="game2048-title">2048</h3>
       <div class="game2048-stats">
         <div>Score: <span id="game2048ScoreDisplay">0</span></div>
-        <div>Best: <span id="game2048BestDisplay">0</span></div>
+        <div>Personal Best: <span id="game2048BestDisplay">0</span></div>
       </div>
       <button id="game2048CloseBtn" style="position:absolute;right:0;top:0;background:none;border:none;color:var(--text-main);font-size:20px;cursor:pointer;padding:8px;">✕</button>
     </div>
     <div class="game2048-board" id="game2048Board"></div>
     <div class="game2048-controls">
       <button class="game2048-btn-action" id="game2048NewBtn">New Game</button>
-      <button class="game2048-btn-action" id="game2048UndoBtn">Undo</button>
     </div>
     <div class="game2048-message" id="game2048Message"></div>
     <div class="game2048-hint">↑ ↓ ← → · Esc to close</div>
@@ -4454,7 +4455,6 @@ const game2048Board = document.getElementById("game2048Board");
 const game2048Message = document.getElementById("game2048Message");
 const game2048CloseBtn = document.getElementById("game2048CloseBtn");
 const game2048NewBtn = document.getElementById("game2048NewBtn");
-const game2048UndoBtn = document.getElementById("game2048UndoBtn");
 const game2048LeaderboardList = document.getElementById("game2048LeaderboardList");
 const game2048AuthHint = document.getElementById("game2048AuthHint");
 const game2048HideBtn = document.getElementById("game2048HideBtn");
@@ -4463,10 +4463,13 @@ let game2048Grid = [];
 let game2048Score2048 = 0;
 let game2048Best = 0;
 let game2048Active = false;
-let game2048History = [];
 let game2048PollTimer = null;
+let game2048SaveTimer = null;
+let game2048ToastTimer = null;
 let game2048UserBest = 0;
 let game2048TopUsername = "—";
+
+const GAME2048_STORAGE_PREFIX = "maxistreams.2048.game.";
 
 function sync2048AuthState(){
   if(!game2048Btn) return;
@@ -4508,7 +4511,7 @@ function fetch2048Data(){
       if(Array.isArray(data.leaderboard)) render2048Leaderboard(data.leaderboard);
       if(typeof data.your_highscore === "number"){
         game2048UserBest = data.your_highscore;
-        if(game2048BestDisplay) game2048BestDisplay.textContent = game2048UserBest;
+        if(game2048BestDisplay) game2048BestDisplay.textContent = Math.max(game2048Score2048, game2048UserBest);
       }
     })
     .catch(() => {});
@@ -4519,9 +4522,34 @@ function init2048Grid(){
   add2048Tile();
   add2048Tile();
   game2048Score2048 = 0;
-  game2048History = [];
   game2048Active = true;
+  store2048Game();
   update2048Display();
+}
+
+// The unfinished board is kept per account so closing or refreshing doesn't lose it
+function store2048Game(){
+  try {
+    localStorage.setItem(GAME2048_STORAGE_PREFIX + authUsername,
+      JSON.stringify({grid:game2048Grid, score:game2048Score2048}));
+  } catch(_){}
+}
+
+function forget2048Game(){
+  try { localStorage.removeItem(GAME2048_STORAGE_PREFIX + authUsername); } catch(_){}
+}
+
+function restore2048Game(){
+  try {
+    const saved = JSON.parse(localStorage.getItem(GAME2048_STORAGE_PREFIX + authUsername));
+    if(!saved || saved.grid.length !== 4) return false;
+    game2048Grid = saved.grid;
+    game2048Score2048 = Number(saved.score) || 0;
+    game2048Active = true;
+    return true;
+  } catch(_){
+    return false;
+  }
 }
 
 function add2048Tile(){
@@ -4621,12 +4649,18 @@ function move2048(direction){
     }
   }
   if(JSON.stringify(next) === JSON.stringify(game2048Grid)) return false;
-  game2048History.push({grid:game2048Grid, score:game2048Score2048});
+  const reached2048 = Math.max(...next.flat()) >= 2048 && Math.max(...game2048Grid.flat()) < 2048;
   game2048Grid = next;
   game2048Score2048 += gained;
   const spawned = add2048Tile();
   update2048Display(slides, spawned);
+  store2048Game();
+  if(reached2048){
+    show2048Message("🎉 2048! Keep going");
+    game2048ToastTimer = setTimeout(hide2048Message, 1800);
+  }
   check2048GameState();
+  if(gained) queue2048Save();
   return true;
 }
 
@@ -4635,11 +4669,6 @@ function check2048GameState(){
   for(let i = 0; i < 4; i++){
     for(let j = 0; j < 4; j++){
       if(game2048Grid[i][j] === 0) hasEmpty = true;
-      if(game2048Grid[i][j] >= 2048){
-        game2048Active = false;
-        show2048Message("🎉 You won!");
-        return;
-      }
     }
   }
   if(!hasEmpty){
@@ -4652,25 +4681,23 @@ function check2048GameState(){
       }
     }
     game2048Active = false;
+    forget2048Game();
     show2048Message("Game Over");
+    save2048Score();
   }
 }
 
 function show2048Message(msg){
+  clearTimeout(game2048ToastTimer);
   if(game2048Message){
     game2048Message.textContent = msg;
     game2048Message.style.display = "flex";
   }
 }
 
-function undo2048(){
-  const last = game2048History.pop();
-  if(!last) return;
-  game2048Grid = last.grid;
-  game2048Score2048 = last.score;
-  game2048Active = true;
+function hide2048Message(){
+  clearTimeout(game2048ToastTimer);
   if(game2048Message) game2048Message.style.display = "none";
-  update2048Display();
 }
 
 function handle2048Key(e){
@@ -4697,20 +4724,27 @@ function open2048Game(){
   }
   game2048Overlay.classList.add("active");
   fetch2048Data();
-  init2048Grid();
+  if(!restore2048Game()) init2048Grid();
   update2048Display();
 }
 
 function close2048Game(){
   game2048Overlay.classList.remove("active");
-  if(game2048Message) game2048Message.style.display = "none";
+  hide2048Message();
   game2048Active = false;
   save2048Score();
 }
 
+// At most one save a second while playing
+function queue2048Save(){
+  if(!game2048SaveTimer) game2048SaveTimer = setTimeout(save2048Score, 1000);
+}
+
 function save2048Score(){
+  clearTimeout(game2048SaveTimer);
+  game2048SaveTimer = null;
   if(authToken && authUsername && game2048Score2048 > 0){
-    fetch(`/api/2048/score?token=${encodeURIComponent(authToken)}&score=${game2048Score2048}`, {method:"POST"})
+    fetch(`/api/2048/score?token=${encodeURIComponent(authToken)}&score=${game2048Score2048}`, {method:"POST", keepalive:true})
       .then(r => r.ok ? r.json() : null)
       .then(data => {
         if(data && typeof data.your_highscore === "number"){
@@ -4727,11 +4761,10 @@ function init2048Game(){
     if(game2048Btn) game2048Btn.addEventListener("click", open2048Game);
     if(game2048CloseBtn) game2048CloseBtn.addEventListener("click", close2048Game);
     if(game2048NewBtn) game2048NewBtn.addEventListener("click", () => { 
-      if(game2048Message) game2048Message.style.display = "none"; 
+      hide2048Message();
       save2048Score();
       init2048Grid(); 
     });
-    if(game2048UndoBtn) game2048UndoBtn.addEventListener("click", undo2048);
     if(game2048Board){
       let startX = 0, startY = 0;
       game2048Board.addEventListener("touchstart", e => {
@@ -4748,6 +4781,7 @@ function init2048Game(){
     }
     initDockHideBtn(game2048Btn, game2048HideBtn, "maxistreams.dock.2048.collapsed");
     document.addEventListener("keydown", handle2048Key);
+    window.addEventListener("pagehide", () => { if(game2048SaveTimer) save2048Score(); });
     sync2048AuthState();
     fetch2048Data();
     if(game2048PollTimer) clearInterval(game2048PollTimer);
@@ -5230,12 +5264,55 @@ video.addEventListener("timeupdate", () => {
   const now = performance.now();
   const gap = (now - lastWatchTick) / 1000;
   lastWatchTick = now;
-  if(!authToken || video.paused || video.seeking || gap > 1) return;
+  if(video.paused || video.seeking || gap > 1) return;
+  countEpisodePlay(gap);
+  if(!authToken) return;
   unreportedWatchSeconds += gap;
   if(unreportedWatchSeconds >= WATCH_TIME_REPORT_SECONDS) reportWatchTime();
 });
 video.addEventListener("pause", reportWatchTime);
 window.addEventListener("pagehide", reportWatchTime);
+
+/* ── Episode Play Counts ──────────────────────────────── */
+const PLAY_COUNT_AFTER_SECONDS = 60;
+
+let playCountPath = "";
+let playCountSeconds = 0;
+let playCountSent = false;
+
+// A play counts after a minute of viewing, or half of anything shorter than two
+function countEpisodePlay(seconds){
+  if(activeSlot === null || !currentOnDemandPath) return;
+  if(playCountPath !== currentOnDemandPath){
+    playCountPath = currentOnDemandPath;
+    playCountSeconds = 0;
+    playCountSent = false;
+  }
+  playCountSeconds += seconds;
+  const needed = onDemandDurationSeconds > 0
+    ? Math.min(PLAY_COUNT_AFTER_SECONDS, onDemandDurationSeconds / 2)
+    : PLAY_COUNT_AFTER_SECONDS;
+  if(playCountSent || playCountSeconds < needed) return;
+  playCountSent = true;
+  fetch("/api/plays/add", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({slot: activeSlot, path: playCountPath, token: authToken}),
+    keepalive: true
+  }).catch(() => {});
+}
+
+function fetchPlayCounts(){
+  return fetch(`/api/plays?token=${encodeURIComponent(authToken || "")}`)
+    .then(r => r.ok ? r.json() : {})
+    .catch(() => ({}));
+}
+
+function playCountLabel(counts){
+  if(!counts) return null;
+  const [total, yours] = counts;
+  return `▶ ${total} ${total === 1 ? "play" : "plays"}` + (yours ? ` · ${yours} yours` : "");
+}
 
 function fetchLibraryStats() {
   const card = document.getElementById("libraryStatsCard");
@@ -7535,6 +7612,13 @@ function initThemePicker(){
           }
           return;
         }
+        try {
+          const board = localStorage.getItem(GAME2048_STORAGE_PREFIX + authUsername);
+          if(board){
+            localStorage.removeItem(GAME2048_STORAGE_PREFIX + authUsername);
+            localStorage.setItem(GAME2048_STORAGE_PREFIX + (data.username || newUsername), board);
+          }
+        } catch(_){}
         setAuthState(authToken, data.username || newUsername);
         if(passwordInput) passwordInput.value = "";
       }).finally(() => setAuthBusy(false));
@@ -9431,6 +9515,7 @@ function resetPlayer() {
   isPlayingFolder = false;
   activeSlot = null;
   currentOnDemandPath = "";
+  playCountPath = "";
   currentFolderPlayPath = "";
   pendingSeekRequest = false;
   onDemandPendingSeekSeconds = null;
@@ -10674,7 +10759,7 @@ function loadFolderSubgrid(folderPath){
     const {root, parts} = mediaPathParts(folderPath);
     // Shows get season buttons and a compact episode list; movies keep cover cards.
     const isShow = parts.length > 0 && getBrowseCategory(parts[0]) !== "movies";
-    const items = await list_(folderPath);
+    const [items, playCounts] = await Promise.all([list_(folderPath), fetchPlayCounts()]);
     let seasons = isShow ? items.filter(i => i.type === "folder") : [];
     if(isShow && !seasons.length && parts.length === 2){
       seasons = (await list_(`${root}/${parts[0]}`)).filter(i => i.type === "folder");
@@ -10705,7 +10790,7 @@ function loadFolderSubgrid(folderPath){
       const card = makeBrowseCard(
         isFolder ? i.name : (i.display_name || i.name),
         i.path,
-        null, null,
+        isFolder ? null : playCountLabel(playCounts[i.path]), null,
         () => {
           if(isFolder){
             searchInput.value = "";
